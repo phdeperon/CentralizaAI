@@ -3,7 +3,7 @@
 <p align="center"><strong>Suas anotações e suas finanças em um só lugar.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/phdeperon/CentralizaAI/releases"><img src="https://img.shields.io/badge/vers%C3%A3o-v1.0-ff6b00" alt="Versão v1.0"></a>
+  <a href="https://github.com/phdeperon/CentralizaAI/releases"><img src="https://img.shields.io/badge/vers%C3%A3o-v1.1-ff6b00" alt="Versão v1.1"></a>
   <img src="https://img.shields.io/badge/TypeScript-17181c?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Next.js-17181c?logo=nextdotjs&logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/SQLite-17181c?logo=sqlite&logoColor=white" alt="SQLite">
