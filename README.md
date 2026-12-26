@@ -41,7 +41,7 @@ Anotações em Markdown, organizadas em pastas e tags, ligadas entre si e exibid
 
 ## Privacidade
 
-- Finanças e anotações ficam no computador, fora do repositório.
+- As finanças ficam em uma pasta própria do usuário e as anotações em `Minhas Anotações`, na raiz do projeto. As duas ficam fora do repositório.
 - O extrato só é enviado à IA depois de uma autorização explícita.
 - A explicação do relatório, feita só a pedido, usa os totais por mês e por categoria, sem as descrições dos lançamentos.
 - A chave da API fica no servidor local e nunca chega ao navegador.
