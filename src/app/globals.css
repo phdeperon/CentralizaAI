@@ -105,7 +105,12 @@ dialog h2 { overflow-wrap: anywhere; }
 .numeros .maior dd { font-size: clamp(42px, 5vw, 60px); }
 
 .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-.filtros .campo { flex: 1 1 140px; }
+.filtros .campo { flex: 0 1 200px; }
+.periodos { display: flex; flex-wrap: wrap; gap: 8px; margin-right: auto; }
+.periodos button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1.25px solid var(--borda); border-radius: 999px; background: var(--superficie); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; }
+.periodos button:hover { background: var(--mesa); }
+.periodos [aria-pressed='true'] { background: var(--pessego); font-weight: 600; }
+.periodos .icone { width: 19px; height: 19px; }
 
 .lancamentos { display: flex; flex-direction: column; gap: 16px; }
 .busca-lancamentos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; }
@@ -171,7 +176,7 @@ code { padding: 8px 12px; border-radius: 8px; background: var(--fundo); overflow
 .revisao { display: flex; flex-direction: column; gap: 12px; }
 .revisao li { padding: 16px 18px; border: 1.25px solid var(--borda); border-radius: 18px; background: var(--superficie); }
 .revisao .repetido { background: var(--alerta); }
-.revisao form[data-seguro], .revisao .repetido > form { display: grid; grid-template-columns: 150px minmax(0, 1fr) 110px 150px 120px; gap: 10px; }
+.revisao form[data-seguro], .revisao .repetido > form { display: grid; grid-template-columns: 168px minmax(0, 1fr) 110px 150px 120px; gap: 10px; }
 .revisao .erro { margin-top: 8px; font-size: 14px; }
 .revisao li > .botoes { margin: 4px 0 0 -8px; }
 .ver { align-self: flex-end; }
@@ -386,6 +391,7 @@ body:has(.passagem) .moldura:not(.landing) .navbar { position: relative; z-index
   #conteudo { padding: 24px 16px 108px; gap: 24px; }
   #conteudo:has(.inicio) { padding-bottom: 108px; }
   .inicio { grid-template-columns: minmax(0, 1fr); }
+  .filtros .campo { flex: 1 1 130px; }
   .busca-lancamentos .campo { flex-basis: 100%; }
   .busca-lancamentos p { min-height: 0; }
   .linha { grid-template-columns: minmax(0, 1fr) auto; }

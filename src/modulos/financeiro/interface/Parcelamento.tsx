@@ -4,6 +4,7 @@ import { dataValida, emBrasileiro } from '../../../compartilhado/dominio/datas.t
 import { emReais, lerReais } from '../../../compartilhado/dominio/dinheiro.ts';
 import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
 import { Campo } from '../../../compartilhado/interface/Campo.tsx';
+import { CampoData } from './CampoData.tsx';
 import { dividirEmParcelas, MAXIMO_DE_PARCELAS, type Parcela } from '../dominio/parcelas.ts';
 
 const INICIO = { valor: '', vencimento: '', quantidade: 1 };
@@ -47,7 +48,7 @@ export function Parcelamento() {
   return (
     <div ref={area} className="parcelamento" onChange={ler}>
       <Campo rotulo={parcelado ? 'Valor total (R$)' : 'Valor (R$)'} name="valor" inputMode="decimal" placeholder="0,00" />
-      <Campo rotulo={parcelado ? 'Primeiro vencimento' : 'Vencimento'} name="vencimento" type="date" />
+      <CampoData rotulo={parcelado ? 'Primeiro vencimento' : 'Vencimento'} name="vencimento" />
       <label className="campo">Parcelamento
         <select name="parcelas" defaultValue="1">
           <option value="1">Sem parcelamento</option>

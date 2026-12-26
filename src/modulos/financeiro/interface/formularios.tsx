@@ -5,6 +5,7 @@ import { Dialogo } from '../../../compartilhado/interface/Dialogo.tsx';
 import type { ReactNode } from 'react';
 import type { Resposta } from '../../../compartilhado/interface/acao.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
+import { CampoData } from './CampoData.tsx';
 import { Parcelamento } from './Parcelamento.tsx';
 import { salvarConta, salvarInvestimento, salvarLancamento } from './acoes.ts';
 
@@ -25,7 +26,7 @@ export function FormularioConta({ conta, categorias }: { conta?: Conta; categori
       <Campo rotulo="Descrição" name="descricao" defaultValue={conta?.descricao} />
       {conta ? <>
         <CampoValor centavos={conta.centavos} />
-        <Campo rotulo="Vencimento" name="vencimento" type="date" defaultValue={conta.vencimento} />
+        <CampoData rotulo="Vencimento" name="vencimento" defaultValue={conta.vencimento} />
         {conta.parcela && <p className="nota">Parcela {conta.parcela} de {conta.parcelas}. A mudança vale só para ela.</p>}
       </> : <Parcelamento />}
       <Campo rotulo="Categoria" name="categoria" sugestoes={categorias} defaultValue={conta?.categoria} />
@@ -43,7 +44,7 @@ export function FormularioLancamento({ lancamento, categorias }: { lancamento?: 
       </fieldset>
       <Campo rotulo="Descrição" name="descricao" defaultValue={lancamento?.descricao} />
       <CampoValor centavos={lancamento?.centavos} />
-      <Campo rotulo="Data" name="data" type="date" defaultValue={lancamento?.data ?? paraData(new Date())} />
+      <CampoData rotulo="Data" name="data" defaultValue={lancamento?.data ?? paraData(new Date())} />
       <Campo rotulo="Categoria" name="categoria" sugestoes={categorias} defaultValue={lancamento?.categoria} />
     </Dialogo>
   );
@@ -57,7 +58,7 @@ export function FormularioInvestimento({ investimento, tipos }: { investimento?:
       <Campo rotulo="Tipo" name="tipo" sugestoes={juntar(TIPOS, tipos)} defaultValue={investimento?.tipo} />
       <CampoValor rotulo="Quantia investida (R$)" name="investido" centavos={investimento?.investido} />
       <CampoValor rotulo="Valor atual (R$)" name="atual" centavos={investimento?.atual} />
-      <Campo rotulo="Data" name="data" type="date" defaultValue={investimento?.data ?? paraData(new Date())} />
+      <CampoData rotulo="Data" name="data" defaultValue={investimento?.data ?? paraData(new Date())} />
     </Dialogo>
   );
 }

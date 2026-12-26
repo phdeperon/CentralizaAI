@@ -3,6 +3,7 @@ import { useRef, useState, useTransition } from 'react';
 import { paraCampo } from '../../../compartilhado/dominio/dinheiro.ts';
 import type { Proposta } from '../dominio/extrato.ts';
 import { confirmarPropostas, descartarProposta } from './acoes.ts';
+import { CampoData } from './CampoData.tsx';
 import { Excluir } from './formularios.tsx';
 
 type Item = Proposta & { duplicado?: string };
@@ -41,7 +42,7 @@ export function Revisao({ propostas, categorias }: { propostas: Item[]; categori
         <li key={p.id} className={p.duplicado ? 'repetido' : undefined}>
           <form id={`p-${p.id}`} data-seguro={p.duplicado ? undefined : ''} onSubmit={(e) => { e.preventDefault(); confirmar([e.currentTarget]); }}>
             <input type="hidden" name="id" value={p.id} />
-            <label className="campo">Data<input type="date" name="data" required defaultValue={p.data} /></label>
+            <CampoData rotulo="Data" name="data" defaultValue={p.data} />
             <label className="campo larga">Descrição<input name="descricao" required maxLength={120} defaultValue={p.descricao} /></label>
             <label className="campo">Tipo<select name="tipo" defaultValue={p.tipo}><option value="saida">Saída</option><option value="entrada">Entrada</option></select></label>
             <label className="campo">Categoria<input name="categoria" required maxLength={120} list="categorias-revisao" defaultValue={p.categoria} /></label>

@@ -4,12 +4,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { lerReais } from '../src/compartilhado/dominio/dinheiro.ts';
-import { dataValida, limitesDoMes, somarDias, somarMesesNaData } from '../src/compartilhado/dominio/datas.ts';
+import { comBarras, deBrasileiro, dataValida, limitesDoMes, somarDias, somarMesesNaData } from '../src/compartilhado/dominio/datas.ts';
 import { abrirBanco, copiarBanco } from '../src/compartilhado/infraestrutura/banco.ts';
 import { criarFinanceiro } from '../src/modulos/financeiro/aplicacao/casosDeUso.ts';
 import { agruparPorCompra } from '../src/modulos/financeiro/dominio/agrupar.ts';
 import { buscarPorDescricao } from '../src/modulos/financeiro/dominio/busca.ts';
 import { ordenarPorValor, proximaOrdem } from '../src/modulos/financeiro/dominio/ordem.ts';
+import { contarDias, diasDaFolha, escolherDia, ultimosDias } from '../src/modulos/financeiro/dominio/periodo.ts';
 import { dividirEmParcelas } from '../src/modulos/financeiro/dominio/parcelas.ts';
 import { repositorioSqlite } from '../src/modulos/financeiro/infraestrutura/repositorioSqlite.ts';
 
@@ -31,6 +32,11 @@ test('datas inexistentes, virada de ano e ano bissexto', () => {
   assert.equal(dataValida('2026-02-30'), false);
   assert.equal(somarDias('2026-12-28', 7), '2027-01-04');
   assert.deepEqual(limitesDoMes('2028-02-10'), { de: '2028-02-01', ate: '2028-02-29' });
+});
+
+test('data digitada em formato brasileiro', () => {
+  assert.deepEqual(['5/1/2026', '29/02/2028', '30/02/2026', '1/1/26', ''].map(deBrasileiro), ['2026-01-05', '2028-02-29', '', '', '']);
+  assert.deepEqual(['2', '25', '2512', '25122026', '5/', '05/1/', '2026-12-25'].map(comBarras), ['2', '25/', '25/12/', '25/12/2026', '05/', '05/01/', '25/12/2026']);
 });
 
 test('soma sem erro de arredondamento e filtra', () => {
@@ -152,4 +158,15 @@ test('ordena por valor nos dois sentidos e volta à ordem original', () => {
 test('agrupa as parcelas da mesma compra e mantém a ordem', () => {
   const contas = [['a1', 'a'], ['luz', null], ['a2', 'a'], ['b1', 'b'], ['a3', 'a']].map(([id, compra]) => ({ id: id!, compra: compra ?? null }));
   assert.deepEqual(agruparPorCompra(contas).map((g) => [g.principal.id, g.outras.map((c) => c.id)]), [['a1', ['a2', 'a3']], ['luz', []], ['b1', []]]);
+});
+
+test('períodos: últimos dias, escolha em dois cliques e folha do mês', () => {
+  assert.deepEqual(ultimosDias('2027-01-03', 7), { de: '2026-12-28', ate: '2027-01-03' });
+  for (const n of [7, 15, 30]) assert.equal(contarDias(ultimosDias('2026-12-25', n)), n);
+  const comeco = escolherDia({ de: '2026-12-01', ate: '2026-12-31' }, '2026-12-10');
+  assert.deepEqual(comeco, { de: '2026-12-10', ate: null });
+  assert.deepEqual(escolherDia(comeco, '2026-12-20'), { de: '2026-12-10', ate: '2026-12-20' });
+  assert.deepEqual(escolherDia(comeco, '2026-12-05'), { de: '2026-12-05', ate: '2026-12-10' });
+  const folha = diasDaFolha('2026-12-25');
+  assert.deepEqual([folha.length, folha[0], folha[41]], [42, '2026-11-29', '2027-01-09']);
 });

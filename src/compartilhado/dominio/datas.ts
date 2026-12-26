@@ -21,6 +21,20 @@ export function lerData(texto: string): Data {
 
 export const emBrasileiro = (data: Data) => data.split('-').reverse().join('/');
 
+/** Lê "5/1/2026" ou "05/01/2026". Devolve vazio quando a data não existe. */
+export function deBrasileiro(texto: string): Data | '' {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(texto.trim());
+  const data = m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+  return dataValida(data) ? data : '';
+}
+
+/** Coloca as barras enquanto a data é digitada. */
+export function comBarras(texto: string): string {
+  if (dataValida(texto)) return emBrasileiro(texto);
+  const n = texto.replace(/^(\d)\//, '0$1/').replace(/^(\d\d\/)(\d)\//, '$10$2/').replace(/\D/g, '').slice(0, 8);
+  return n.slice(0, 2) + (n.length > 1 ? '/' : '') + n.slice(2, 4) + (n.length > 3 ? '/' : '') + n.slice(4);
+}
+
 export function somarDias(data: Data, dias: number): Data {
   const [a, m, d] = data.split('-').map(Number);
   return paraData(new Date(a, m - 1, d + dias));

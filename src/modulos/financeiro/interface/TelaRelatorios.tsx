@@ -3,6 +3,7 @@ import { emReais } from '../../../compartilhado/dominio/dinheiro.ts';
 import { Barra } from '../../../compartilhado/interface/Barra.tsx';
 import { ia, relatorios } from '../composicao.ts';
 import { Abas } from './Abas.tsx';
+import { EscolhaDeMes } from './EscolhaDeMes.tsx';
 import { Explicacao } from './Explicacao.tsx';
 import { SemChave } from './SemChave.tsx';
 
@@ -16,7 +17,7 @@ export function TelaRelatorios({ mes }: { mes?: string }) {
     <>
       <header className="topo">
         <div><h1>Relatório de {titulo(r.mes)}</h1><p>{r.emAndamento ? 'Mês em andamento: os valores ainda podem mudar.' : 'Valores calculados pelo sistema.'}</p></div>
-        <form className="botoes" key={r.mes}><label className="campo">Mês<input type="month" name="mes" defaultValue={r.mes} required /></label><button className="botao secundario ver">Ver mês</button></form>
+        <EscolhaDeMes mes={r.mes} />
       </header>
       <Abas atual="relatorios" />
       {r.quantidade === 0 ? (
