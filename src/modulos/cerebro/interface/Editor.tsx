@@ -11,6 +11,9 @@ type Props = { caminho: string; titulo: string; texto: string; versao: number; d
 
 const contar = (n: number, um: string, varios: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
 
+/** O texto como digitado, só com as linhas de título marcadas. A quebra final mantém a mesma altura do campo. */
+const colorir = (texto: string) => `${texto}\n`.split(/^(#{1,6}[^\S\n].*)$/m).map((p, i) => (i % 2 ? <span key={i}>{p}</span> : p));
+
 export function Editor({ caminho, titulo, texto: inicial, versao, destinos, papel: papelInicial, voltar, acoes, rodape }: Props) {
   const [texto, setTexto] = useState(inicial);
   const [lendo, setLendo] = useState(false);
@@ -124,9 +127,9 @@ export function Editor({ caminho, titulo, texto: inicial, versao, destinos, pape
       <div className="papel" style={estiloDoPapel(papel) as CSSProperties} onClick={(e) => { if (e.target === e.currentTarget) area.current?.focus(); }}>
         {lendo
           ? <article><Leitura texto={texto} destinos={destinos} /></article>
-          : <textarea ref={area} autoFocus={!inicial} aria-label={`Texto de ${titulo}`} value={texto} spellCheck lang="pt-BR"
+          : <div className="escrita"><div className="copia" aria-hidden="true">{colorir(texto)}</div><textarea ref={area} autoFocus={!inicial} aria-label={`Texto de ${titulo}`} value={texto} spellCheck lang="pt-BR"
               placeholder="Escreva aqui. Use #tags e [[nome da anotação]] para ligar uma à outra."
-              onChange={(e) => { m.current.texto = e.target.value; setTexto(e.target.value); if (e.target.value !== m.current.salvo) setEstado('pendente'); }} />}
+              onChange={(e) => { m.current.texto = e.target.value; setTexto(e.target.value); if (e.target.value !== m.current.salvo) setEstado('pendente'); }} /></div>}
       </div>
       <footer>{rodape}<span>{contar(palavras, 'palavra', 'palavras')}, {contar(texto.length, 'caractere', 'caracteres')}</span></footer>
     </>

@@ -8,7 +8,9 @@
   --laranja: #ff6b00; --laranja-claro: #ff8a35; --no-laranja: #2a2109; --marca-viva: #ff6b00; --link: light-dark(#a03d00, #ffab73);
   --pessego: light-dark(#ffbd8c, #5b3219); --ambar: light-dark(#ffcb70, #50390f); --ceu: light-dark(#cdebff, #1f3d50);
   --vermelho: light-dark(#a1140d, #ffaca1); --alerta: light-dark(#ffd3c5, #4a2019);
-  --papel: light-dark(#ffeec6, #2a2316); --papel-tinta: light-dark(#2a2109, #f8ebd0); --pauta: light-dark(rgb(110 70 0 / .3), rgb(255 226 170 / .17));
+  --papel: light-dark(#ffeec6, #2a2316); --pauta: light-dark(rgb(110 70 0 / .3), rgb(255 226 170 / .17));
+  /* Folha das anotações: branca nos dois temas, como papel de caderno */
+  --folha-branca: #fff; --caneta-azul: #1d3fbf; --caneta-vermelha: #c4161c; --pauta-azul: rgb(29 63 191 / .2);
   /* Árvore, cabeçalhos e grafo das anotações */
   --noite: light-dark(#f8e9d7, #231d16); --noite-clara: light-dark(#eedcc6, #352c21); --noite-viva: light-dark(#dec9ae, #493d2e); --divisa: light-dark(#cbb79a, #493d2e);
   --giz: light-dark(#3a2f17, #e9dcc6); --giz-forte: light-dark(#2a2109, #fff5e6); --giz-fraco: light-dark(#65583d, #b8a88e);
@@ -322,15 +324,21 @@ body:has(.passagem) .moldura:not(.landing) .navbar { position: relative; z-index
 .zoom .botao { min-width: 44px; padding: 0 12px; background: var(--noite-viva); }
 .grafo-vazio { margin: auto; max-width: 46ch; padding: 32px; text-align: center; }
 
-.painel > .papel { flex: 1 0 auto; color: var(--papel-tinta); --lado: max(clamp(18px, 4%, 52px), calc((100% - 1100px) / 2)); cursor: text; background: linear-gradient(transparent calc(var(--altura) - 1px), var(--pauta) calc(var(--altura) - 1px)) 0 var(--desloca) / 100% var(--altura) var(--papel); }
-.papel textarea, .papel article {
+.painel > .papel { flex: 1 0 auto; color-scheme: light; color: var(--caneta-azul); --lado: max(clamp(18px, 4%, 52px), calc((100% - 1100px) / 2)); cursor: text; background: linear-gradient(transparent calc(var(--altura) - 1px), var(--pauta-azul) calc(var(--altura) - 1px)) 0 var(--desloca) / 100% var(--altura) var(--folha-branca); }
+.papel textarea, .papel article, .papel .copia {
   display: block; width: 100%; margin: 0; padding: var(--altura) var(--lado); border: 0; border-radius: 0; resize: none; overflow: hidden; background: none;
   font-family: var(--fonte), sans-serif; font-size: var(--tamanho); line-height: var(--altura); overflow-wrap: anywhere;
 }
 .papel textarea:focus-visible { outline: none; }
 .papel article { cursor: auto; }
 .papel textarea::placeholder { color: var(--cinza); }
-.papel h3 { font: inherit; font-weight: 700; }
+.papel h3 { font: inherit; font-weight: 700; color: var(--caneta-vermelha); }
+.papel article a { color: inherit; }
+/* Um campo de texto só aceita uma cor: a cópia atrás dele mostra os títulos em vermelho enquanto se escreve */
+.escrita { position: relative; }
+.papel .copia { position: absolute; inset: 0; white-space: pre-wrap; pointer-events: none; }
+.copia span { color: var(--caneta-vermelha); }
+.papel .escrita textarea { position: relative; color: transparent; caret-color: var(--caneta-azul); }
 .papel .item { padding-left: 1.2em; }
 .papel .item::before { content: '•'; float: left; margin-left: -1.2em; }
 .sem-destino { border-bottom: 1px dashed; }
