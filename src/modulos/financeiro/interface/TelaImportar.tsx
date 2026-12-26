@@ -1,4 +1,5 @@
 import { emBrasileiro } from '../../../compartilhado/dominio/datas.ts';
+import { emReais } from '../../../compartilhado/dominio/dinheiro.ts';
 import { Dialogo } from '../../../compartilhado/interface/Dialogo.tsx';
 import { extratos, financeiro, ia } from '../composicao.ts';
 import { Abas } from './Abas.tsx';
@@ -9,6 +10,7 @@ import { SemChave } from './SemChave.tsx';
 
 export function TelaImportar() {
   const pendentes = extratos.pendentes();
+  const conferidos = extratos.conferidos();
   const categorias = financeiro.sugestoesDeCategoria();
   return (
     <>
@@ -27,6 +29,15 @@ export function TelaImportar() {
           <Revisao propostas={e.propostas} categorias={categorias} />
         </section>
       ))}
+      {conferidos.length > 0 && <section className="extrato">
+        <div><h2>Conferência com o banco</h2><p className="nota">Compara os saldos impressos em cada extrato com os lançamentos registrados no mesmo período.</p></div>
+        <ul className="conferencias">{conferidos.map((c) => (
+          <li key={c.id}>
+            <div><strong>{c.arquivo}</strong><span>{emBrasileiro(c.de)} a {emBrasileiro(c.ate)}. O saldo foi de {emReais(c.inicial)} para {emReais(c.final)}.</span></div>
+            {c.diferenca === 0 ? <strong>Tudo bate</strong> : <strong className="negativo">{c.diferenca > 0 ? 'Há entradas a menos ou saídas a mais' : 'Há saídas a menos ou entradas a mais'}: {emReais(Math.abs(c.diferenca))}</strong>}
+          </li>
+        ))}</ul>
+      </section>}
     </>
   );
 }

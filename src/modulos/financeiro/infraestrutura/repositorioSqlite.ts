@@ -1,6 +1,7 @@
 import type { Banco } from '../../../compartilhado/infraestrutura/banco.ts';
 import type { RepositorioFinanceiro } from '../aplicacao/contratos.ts';
 import type { Extrato, Proposta } from '../dominio/extrato.ts';
+import type { Conferencia, SaldoInformado } from '../dominio/saldo.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
 
 const CONTA = 'id, descricao, centavos, vencimento, categoria, paga_em AS pagaEm, compra, parcela, parcelas';
@@ -62,6 +63,19 @@ export function repositorioSqlite(banco: () => Banco): RepositorioFinanceiro {
       buscar: (id) => um<Investimento>('SELECT * FROM investimentos WHERE id = ?', id),
       excluir: excluir('investimentos'),
       listar: () => todos<Investimento>('SELECT * FROM investimentos ORDER BY atual DESC, nome'),
+    },
+    saldo: {
+      ler: () => todos<SaldoInformado>('SELECT centavos, data FROM saldo_da_conta')[0],
+      gravar(s) {
+        banco().prepare('INSERT INTO saldo_da_conta VALUES (1, ?, ?) ON CONFLICT (unico) DO UPDATE SET centavos = excluded.centavos, data = excluded.data').run(s.centavos, s.data);
+      },
+    },
+    conferencias: {
+      gravar(c) {
+        banco().prepare('INSERT INTO conferencias VALUES (?, ?, ?, ?, ?, ?)').run(c.id, c.arquivo, c.de, c.ate, c.inicial, c.final);
+      },
+      listar: () => todos<Conferencia>('SELECT * FROM conferencias ORDER BY ate DESC, rowid DESC'),
+      excluir: excluir('conferencias'),
     },
     extratos: {
       gravar(e, propostas) {

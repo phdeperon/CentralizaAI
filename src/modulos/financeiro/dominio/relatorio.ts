@@ -44,9 +44,9 @@ export type Relatorio = ReturnType<typeof montarRelatorio>;
 export function dadosParaExplicar(r: Relatorio) {
   return {
     mes: r.mes, mes_em_andamento: r.emAndamento,
-    entradas: emReais(r.entradas), saidas: emReais(r.saidas), saldo: emReais(r.saldo),
+    entradas: emReais(r.entradas), saidas: emReais(r.saidas), resultado: emReais(r.saldo),
     gastos_por_categoria: r.categorias.map((c) => ({ categoria: c.categoria, valor: emReais(c.centavos), percentual: `${c.percentual}%` })),
-    meses: r.meses.map((m) => ({ mes: m.mes, entradas: emReais(m.entradas), saidas: emReais(m.saidas), saldo: emReais(m.saldo) })),
+    meses: r.meses.map((m) => ({ mes: m.mes, entradas: emReais(m.entradas), saidas: emReais(m.saidas), resultado: emReais(m.saldo) })),
     diferenca_de_saidas_para_o_mes_anterior: r.diferencaDeSaidas === null ? 'sem dados do mês anterior' : emReais(r.diferencaDeSaidas),
     maiores_aumentos: r.aumentos.map((a) => ({ categoria: a.categoria, aumento: emReais(a.diferenca) })),
   };

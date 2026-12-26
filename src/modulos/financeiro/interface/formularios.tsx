@@ -7,7 +7,7 @@ import type { Resposta } from '../../../compartilhado/interface/acao.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
 import { CampoData } from './CampoData.tsx';
 import { Parcelamento } from './Parcelamento.tsx';
-import { salvarConta, salvarInvestimento, salvarLancamento } from './acoes.ts';
+import { informarSaldo, salvarConta, salvarInvestimento, salvarLancamento } from './acoes.ts';
 
 const TIPOS = ['Ações', 'Criptomoedas', 'Fundos', 'Poupança', 'Previdência', 'Renda fixa'];
 const juntar = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort((x, y) => x.localeCompare(y, 'pt-BR'));
@@ -59,6 +59,17 @@ export function FormularioInvestimento({ investimento, tipos }: { investimento?:
       <CampoValor rotulo="Quantia investida (R$)" name="investido" centavos={investimento?.investido} />
       <CampoValor rotulo="Valor atual (R$)" name="atual" centavos={investimento?.atual} />
       <CampoData rotulo="Data" name="data" defaultValue={investimento?.data ?? paraData(new Date())} />
+    </Dialogo>
+  );
+}
+
+export function FormularioSaldo({ informado }: { informado: boolean }) {
+  return (
+    <Dialogo rotulo={informado ? 'Atualizar' : 'Informar saldo'} nome={informado ? 'Atualizar saldo da conta' : undefined} estilo={informado ? 'texto' : 'principal'} titulo="Saldo da conta" acao={informarSaldo}>
+      <p>Copie o saldo que aparece no app do seu banco. A partir do dia seguinte, os lançamentos somam e descontam dele.</p>
+      <Campo rotulo="Saldo no banco (R$)" name="valor" placeholder="0,00" />
+      <CampoData rotulo="Saldo no fim do dia" name="data" max={paraData(new Date())} defaultValue={paraData(new Date())} />
+      <p className="nota">Se a conta estiver no negativo, comece com o sinal de menos. Os lançamentos do próprio dia já devem estar nesse saldo.</p>
     </Dialogo>
   );
 }

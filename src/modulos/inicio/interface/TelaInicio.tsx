@@ -10,6 +10,8 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 export function TelaInicio() {
   const hoje = paraData(new Date());
   const mes = financeiro.consultarLancamentos(limitesDoMes(hoje));
+  const conta = financeiro.saldoDaConta();
+  const destaque = conta?.centavos ?? mes.saldo;
   const { abertas, totalEmAberto } = financeiro.listarContas();
   const investimentos = financeiro.consultarInvestimentos();
   const anotacoes = cerebro.listar().slice(0, 4);
@@ -27,8 +29,9 @@ export function TelaInicio() {
       </header>
       <div className="inicio">
         <Link href="/financeiro" className="quadro saldo">
-          <h2>Saldo de {nomeDoMes(hoje)}</h2>
-          <strong className={`grande ${mes.saldo < 0 ? 'negativo' : ''}`}>{emReais(mes.saldo)}</strong>
+          <h2>{conta ? 'Saldo da conta' : `Resultado de ${nomeDoMes(hoje)}`}</h2>
+          <strong className={`grande ${destaque < 0 ? 'negativo' : ''}`}>{emReais(destaque)}</strong>
+          {conta && <p>Resultado de {nomeDoMes(hoje)}: {emReais(mes.saldo)}</p>}
           {mes.itens.length ? <>
             <Barra nome="Entradas" valor={emReais(mes.entradas)} percentual={(mes.entradas / maior) * 100} />
             <Barra nome="Saídas" valor={emReais(mes.saidas)} percentual={(mes.saidas / maior) * 100} tinta />

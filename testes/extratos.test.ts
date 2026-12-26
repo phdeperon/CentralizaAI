@@ -121,3 +121,18 @@ test('Gemini: formato do pedido, sem armazenamento, e erros claros', async () =>
   await assert.rejects(responder([200, { ...ok, status: 'incomplete' }]).ler(pdf, []), /interrompida/);
   await assert.rejects(criarGemini({ chave: () => undefined }).ler(pdf, []), /não foi configurada/);
 });
+
+test('guarda os saldos do extrato e aponta a diferença depois da revisão', async () => {
+  const { f, e } = montar(leitura([linha('A', '10,00'), linha('B', '5,00', { tipo: 'entrada' })], { saldo_inicial: '100,00', saldo_final: '95,00' }));
+  await e.importar('dez.pdf', pdf);
+  assert.equal(e.conferidos().length, 0);
+  const [a, b] = e.pendentes()[0].propostas;
+  e.confirmar([form(a, '10,00')]);
+  e.descartarProposta(b.id);
+  assert.deepEqual(e.conferidos().map((c) => [c.inicial, c.final, c.diferenca]), [[10000, 9500, 500]]);
+  f.salvarLancamento({ tipo: 'entrada', descricao: 'B', valor: '5', data: '2026-12-12', categoria: 'X' });
+  assert.equal(e.conferidos()[0].diferenca, 0);
+  await e.importar('outro.pdf', pdf);
+  e.descartar(e.pendentes()[0].id);
+  assert.equal(e.conferidos().length, 1);
+});

@@ -27,6 +27,10 @@ export async function excluirLancamento(d: FormData) {
   return executar(() => financeiro.excluirLancamento(campo(d, 'id')));
 }
 
+export async function informarSaldo(d: FormData) {
+  return executar(() => financeiro.informarSaldo({ valor: campo(d, 'valor'), data: campo(d, 'data') }));
+}
+
 export async function salvarInvestimento(d: FormData) {
   return executar(() => financeiro.salvarInvestimento({
     id: id(d), nome: campo(d, 'nome'), tipo: campo(d, 'tipo'), investido: campo(d, 'investido'), atual: campo(d, 'atual'), data: campo(d, 'data'),

@@ -27,6 +27,9 @@ const migracoes = [
   `ALTER TABLE contas ADD COLUMN compra TEXT;
    ALTER TABLE contas ADD COLUMN parcela INTEGER;
    ALTER TABLE contas ADD COLUMN parcelas INTEGER;`,
+  `CREATE TABLE saldo_da_conta (unico INTEGER PRIMARY KEY CHECK (unico = 1), centavos INTEGER NOT NULL, data TEXT NOT NULL) STRICT;
+   CREATE TABLE conferencias (
+     id TEXT PRIMARY KEY, arquivo TEXT NOT NULL, de TEXT NOT NULL, ate TEXT NOT NULL, inicial INTEGER NOT NULL, final INTEGER NOT NULL) STRICT;`,
 ];
 
 export function abrirBanco(arquivo: string): Banco {

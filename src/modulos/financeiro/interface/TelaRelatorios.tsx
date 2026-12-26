@@ -25,7 +25,7 @@ export function TelaRelatorios({ mes }: { mes?: string }) {
       ) : (
         <>
           <dl className="numeros">
-            <div className="maior"><dt>Saldo do mês</dt><dd className={r.saldo < 0 ? 'negativo' : undefined}>{emReais(r.saldo)}</dd></div>
+            <div className="maior"><dt>Resultado do mês</dt><dd className={r.saldo < 0 ? 'negativo' : undefined}>{emReais(r.saldo)}</dd></div>
             <div><dt>Entradas</dt><dd>{emReais(r.entradas)}</dd></div>
             <div><dt>Saídas</dt><dd>{emReais(r.saidas)}</dd></div>
           </dl>

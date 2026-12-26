@@ -1,8 +1,9 @@
-import { lerData } from '../../../compartilhado/dominio/datas.ts';
+import { lerData, somarDias } from '../../../compartilhado/dominio/datas.ts';
 import { lerReais } from '../../../compartilhado/dominio/dinheiro.ts';
 import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
 import { resumir, resumirInvestimentos, situacao, somar, venceLogo } from '../dominio/calculos.ts';
 import { dividirEmParcelas } from '../dominio/parcelas.ts';
+import { lerSaldo } from '../dominio/saldo.ts';
 import type { Filtro } from '../dominio/tipos.ts';
 import type { Colecao, Dependencias } from './contratos.ts';
 
@@ -83,6 +84,18 @@ export function criarFinanceiro({ repositorio, hoje, novoId }: Dependencias) {
     consultarLancamentos(filtro: Filtro) {
       const itens = lancamentos.listar(filtro);
       return { itens, ...resumir(itens) };
+    },
+    informarSaldo(d: { valor: string; data: string }) {
+      const data = lerData(d.data);
+      if (data > hoje()) throw new ErroDeValidacao('Use a data de hoje ou uma anterior.');
+      repositorio.saldo.gravar({ centavos: lerSaldo(d.valor), data });
+    },
+    /** O saldo informado mais o que entrou e saiu nos dias seguintes, até hoje. */
+    saldoDaConta() {
+      const informado = repositorio.saldo.ler();
+      if (!informado) return undefined;
+      const depois = lancamentos.listar({ de: somarDias(informado.data, 1), ate: hoje() });
+      return { centavos: informado.centavos + resumir(depois).saldo, informado };
     },
     categorias: () => lancamentos.categorias(),
     sugestoesDeCategoria: () => [...new Set([...CATEGORIAS, ...lancamentos.categorias()])].sort((a, b) => a.localeCompare(b, 'pt-BR')),

@@ -8,7 +8,7 @@ export type Extrato = { id: string; arquivo: string; avisos: string[]; criadoEm:
 
 export type Leitura =
   | { legivel: false; motivo: string }
-  | { legivel: true; avisos: string[]; propostas: Omit<Proposta, 'id' | 'extrato'>[] };
+  | { legivel: true; avisos: string[]; propostas: Omit<Proposta, 'id' | 'extrato'>[]; saldos?: { inicial: number; final: number } };
 
 const objeto = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? v as Record<string, unknown> : {});
 const texto = (v: unknown, limite = 120) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, limite) : '');
@@ -46,16 +46,17 @@ export function interpretarLeitura(bruto: unknown): Leitura {
   });
   if (!propostas.length) return { legivel: false, motivo: 'O PDF foi lido, mas nenhum lançamento foi encontrado.' };
 
+  const comSinal = (v: { centavos: number; negativo: boolean }) => (v.negativo ? -v.centavos : v.centavos);
   const inicial = valorImpresso(r.saldo_inicial);
   const final = valorImpresso(r.saldo_final);
-  if (inicial && final) {
-    const comSinal = (v: { centavos: number; negativo: boolean }) => (v.negativo ? -v.centavos : v.centavos);
+  const saldos = inicial && final ? { inicial: comSinal(inicial), final: comSinal(final) } : undefined;
+  if (saldos) {
     const movimento = propostas.reduce((s, p) => s + (p.tipo === 'entrada' ? 1 : -1) * (p.centavos ?? 0), 0);
-    if (comSinal(inicial) + movimento !== comSinal(final)) {
+    if (saldos.inicial + movimento !== saldos.final) {
       avisos.push('A soma dos lançamentos não bate com os saldos do extrato. Pode haver algum faltando ou lido errado.');
     }
   } else avisos.push('Os saldos não foram encontrados, então não deu para conferir a soma. Compare com o extrato original.');
-  return { legivel: true, avisos, propostas };
+  return { legivel: true, avisos, propostas, saldos };
 }
 
 /** Calculado a cada consulta, para sumir quando os lançamentos incompletos forem resolvidos. */

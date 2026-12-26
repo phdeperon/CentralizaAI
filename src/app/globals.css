@@ -97,12 +97,18 @@ dialog h2 { overflow-wrap: anywhere; }
 .abas a[aria-current] { background: var(--pessego); font-weight: 600; }
 
 .numeros { display: flex; flex-wrap: wrap; gap: 18px; }
-.numeros div { flex: 1 1 190px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 20px 24px; border: 1.25px solid var(--borda); border-radius: 20px; background: var(--ambar); box-shadow: var(--relevo); }
-.numeros div:last-child { background: var(--ceu); }
+.numeros > div { flex: 1 1 190px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 20px 24px; border: 1.25px solid var(--borda); border-radius: 20px; background: var(--ambar); box-shadow: var(--relevo); }
+.numeros > div:last-child { background: var(--ceu); }
 .numeros .maior { flex: 2 1 300px; background: var(--pessego); }
 .numeros dt { font-size: 15px; font-weight: 500; }
 .numeros dd { font: 600 32px/1 var(--slab); letter-spacing: -.01em; }
 .numeros .maior dd { font-size: clamp(42px, 5vw, 60px); }
+.numeros .resultado { background: var(--mesa); }
+.numeros .maior .detalhe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font: 400 14px/1.4 var(--corpo); letter-spacing: 0; }
+.detalhe > .texto { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+.conferencias { display: flex; flex-direction: column; gap: 12px; }
+.conferencias li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 14px 20px; border: 1.25px solid var(--borda); border-radius: 18px; background: var(--superficie); }
+.conferencias li > div { display: flex; flex-direction: column; overflow-wrap: anywhere; }
 
 .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 .filtros .campo { flex: 0 1 200px; }
@@ -206,7 +212,7 @@ a.etiqueta:hover { rotate: 0deg; }
 .quadro .medio { font: 600 clamp(38px, 4vw, 56px)/.95 var(--slab); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .saldo { background: var(--mesa); }
 /* O título fica em cima e os detalhes embaixo, para o card cheio não deixar um vazio no fim. */
-.saldo .grande + *, .proximas ul + p, .investimentos .medio { margin-top: auto; }
+.saldo .grande + .barra, .saldo .grande + p + .barra, .proximas ul + p, .investimentos .medio { margin-top: auto; }
 .saldo .barra div { height: 18px; border-radius: 9px; background: var(--noite-viva); }
 .saldo .barra i { border-radius: 9px; }
 .proximas { background: var(--pessego); }

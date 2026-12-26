@@ -1,4 +1,6 @@
 import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
+import { resumir } from '../dominio/calculos.ts';
+import { diferencaDoExtrato } from '../dominio/saldo.ts';
 import { avisoDeDuplicado, avisoDeIncompletos, interpretarLeitura } from '../dominio/extrato.ts';
 import type { DadosDeLancamento } from './casosDeUso.ts';
 import type { Dependencias, LeitorDeExtrato } from './contratos.ts';
@@ -9,7 +11,7 @@ export type Confirmacao = Omit<DadosDeLancamento, 'id'> & { id: string };
 type Partes = Dependencias & { leitor: LeitorDeExtrato; categorias: () => string[]; salvarLancamento: (d: DadosDeLancamento) => void };
 
 export function criarExtratos({ repositorio, leitor, categorias, salvarLancamento, hoje, novoId }: Partes) {
-  const { extratos, lancamentos } = repositorio;
+  const { extratos, lancamentos, conferencias } = repositorio;
 
   function concluir(id: string) {
     if (!extratos.listar().find((e) => e.id === id)?.propostas.length) extratos.excluir(id);
@@ -27,6 +29,8 @@ export function criarExtratos({ repositorio, leitor, categorias, salvarLancament
         { id, arquivo: arquivo.slice(0, 120), avisos: leitura.avisos, criadoEm: hoje() },
         leitura.propostas.map((p) => ({ ...p, id: novoId(), extrato: id })),
       );
+      const datas = leitura.propostas.map((p) => p.data).filter(Boolean).sort();
+      if (leitura.saldos && datas.length) conferencias.gravar({ id, arquivo: arquivo.slice(0, 120), de: datas[0], ate: datas.at(-1)!, ...leitura.saldos });
     },
 
     pendentes() {
@@ -35,6 +39,13 @@ export function criarExtratos({ repositorio, leitor, categorias, salvarLancament
         const existentes = datas.length ? lancamentos.listar({ de: datas[0], ate: datas.at(-1)! }) : [];
         return { ...e, avisos: [...avisoDeIncompletos(e.propostas), ...e.avisos], propostas: e.propostas.map((p) => ({ ...p, duplicado: avisoDeDuplicado(p, existentes, e.propostas) })) };
       });
+    },
+
+    /** Compara os saldos do banco com o que está registrado agora. Só entra o extrato que já foi todo revisado. */
+    conferidos() {
+      const abertos = new Set(extratos.listar().map((e) => e.id));
+      return conferencias.listar().filter((c) => !abertos.has(c.id))
+        .map((c) => ({ ...c, diferenca: diferencaDoExtrato(c, resumir(lancamentos.listar({ de: c.de, ate: c.ate })).saldo) }));
     },
 
     confirmar(itens: Confirmacao[]) {
@@ -60,6 +71,8 @@ export function criarExtratos({ repositorio, leitor, categorias, salvarLancament
       if (!proposta) return;
       repositorio.transacao(() => { extratos.excluirProposta(id); concluir(proposta.extrato); });
     },
-    descartar: (id: string) => extratos.excluir(id),
+    descartar(id: string) {
+      repositorio.transacao(() => { extratos.excluir(id); conferencias.excluir(id); });
+    },
   };
 }

@@ -170,3 +170,16 @@ test('períodos: últimos dias, escolha em dois cliques e folha do mês', () => 
   const folha = diasDaFolha('2026-12-25');
   assert.deepEqual([folha.length, folha[0], folha[41]], [42, '2026-11-29', '2027-01-09']);
 });
+
+test('saldo da conta parte do valor informado e soma só os dias seguintes, até hoje', () => {
+  const f = montar();
+  const l = (tipo: string, valor: string, data: string) => f.salvarLancamento({ tipo, descricao: 'X', valor, data, categoria: 'Y' });
+  assert.equal(f.saldoDaConta(), undefined);
+  l('saida', '50', '2026-12-20'); l('entrada', '100', '2026-12-22'); l('saida', '30,50', '2026-12-25'); l('entrada', '900', '2026-12-26');
+  f.informarSaldo({ valor: '424,10', data: '2026-12-20' });
+  assert.equal(f.saldoDaConta()!.centavos, 49360);
+  f.informarSaldo({ valor: '-10', data: '2026-12-25' });
+  assert.equal(f.saldoDaConta()!.centavos, -1000);
+  assert.throws(() => f.informarSaldo({ valor: '1', data: '2026-12-26' }), /hoje/);
+  assert.throws(() => f.informarSaldo({ valor: '--1', data: '2026-12-25' }), /formato/);
+});

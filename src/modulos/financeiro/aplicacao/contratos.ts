@@ -1,4 +1,5 @@
 import type { Extrato, Proposta } from '../dominio/extrato.ts';
+import type { Conferencia, SaldoInformado } from '../dominio/saldo.ts';
 import type { Conta, Filtro, Investimento, Lancamento } from '../dominio/tipos.ts';
 
 export interface Colecao<T extends { id: string }> {
@@ -11,6 +12,8 @@ export interface RepositorioFinanceiro {
   contas: Colecao<Conta> & { listar(): Conta[] };
   lancamentos: Colecao<Lancamento> & { listar(filtro: Filtro): Lancamento[]; categorias(): string[] };
   investimentos: Colecao<Investimento> & { listar(): Investimento[] };
+  saldo: { ler(): SaldoInformado | undefined; gravar(saldo: SaldoInformado): void };
+  conferencias: { gravar(c: Conferencia): void; listar(): Conferencia[]; excluir(id: string): void };
   extratos: Extratos;
   /** Ou tudo é gravado, ou nada é. */
   transacao<T>(fazer: () => T): T;
