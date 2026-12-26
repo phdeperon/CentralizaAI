@@ -22,8 +22,8 @@ function calcular({ valor, vencimento, quantidade }: typeof INICIO): { parcelas?
 function resumo(parcelas: Parcela[]): string {
   const maior = parcelas[0].centavos;
   const maiores = parcelas.filter((p) => p.centavos === maior).length;
-  if (maiores === parcelas.length) return `${maiores} parcelas de ${emReais(maior)}`;
-  return `${maiores} de ${emReais(maior)} e ${parcelas.length - maiores} de ${emReais(parcelas.at(-1)!.centavos)}`;
+  if (maiores === parcelas.length) return `${maiores}x de ${emReais(maior)}`;
+  return `${maiores}x de ${emReais(maior)} e ${parcelas.length - maiores}x de ${emReais(parcelas.at(-1)!.centavos)}`;
 }
 
 /** Valor, parcelamento e vencimento de uma conta nova, com as parcelas calculadas na hora. */
@@ -51,7 +51,7 @@ export function Parcelamento() {
       <label className="campo">Parcelamento
         <select name="parcelas" defaultValue="1">
           <option value="1">Sem parcelamento</option>
-          {Array.from({ length: MAXIMO_DE_PARCELAS - 1 }, (_, i) => <option key={i} value={i + 2}>{i + 2} parcelas</option>)}
+          {Array.from({ length: MAXIMO_DE_PARCELAS - 1 }, (_, i) => <option key={i} value={i + 2}>{i + 2}x</option>)}
         </select>
       </label>
       {parcelado && <div className="parcelas">

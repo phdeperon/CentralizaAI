@@ -76,8 +76,8 @@ test('parcelas somam o total e respeitam o fim do mês', () => {
   assert.deepEqual(p.map((x) => x.vencimento), ['2027-01-31', '2027-02-28', '2027-03-31']);
   assert.equal(somarMesesNaData('2026-12-15', 1), '2027-01-15');
   assert.equal(somarMesesNaData('2027-11-30', 3), '2028-02-29');
-  for (let n = 1; n <= 72; n++) assert.equal(dividirEmParcelas(123457, n, '2026-12-01').reduce((s, x) => s + x.centavos, 0), 123457);
-  for (const n of [0, 73, 1.5, NaN]) assert.throws(() => dividirEmParcelas(1000, n, '2026-12-01'), /1 a 72/);
+  for (let n = 1; n <= 12; n++) assert.equal(dividirEmParcelas(123457, n, '2026-12-01').reduce((s, x) => s + x.centavos, 0), 123457);
+  for (const n of [0, 13, 1.5, NaN]) assert.throws(() => dividirEmParcelas(1000, n, '2026-12-01'), /1 a 12/);
   assert.throws(() => dividirEmParcelas(2, 3, '2026-12-01'), /baixo demais/);
 });
 

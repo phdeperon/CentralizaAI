@@ -1,7 +1,7 @@
 import { somarMesesNaData, type Data } from '../../../compartilhado/dominio/datas.ts';
 import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
 
-export const MAXIMO_DE_PARCELAS = 72;
+export const MAXIMO_DE_PARCELAS = 12;
 export type Parcela = { numero: number; centavos: number; vencimento: Data };
 
 /**
