@@ -24,6 +24,9 @@ const migracoes = [
    CREATE TABLE propostas (
      id TEXT PRIMARY KEY, extrato TEXT NOT NULL REFERENCES extratos (id), tipo TEXT NOT NULL, descricao TEXT NOT NULL,
      centavos INTEGER, data TEXT NOT NULL, categoria TEXT NOT NULL) STRICT;`,
+  `ALTER TABLE contas ADD COLUMN compra TEXT;
+   ALTER TABLE contas ADD COLUMN parcela INTEGER;
+   ALTER TABLE contas ADD COLUMN parcelas INTEGER;`,
 ];
 
 export function abrirBanco(arquivo: string): Banco {

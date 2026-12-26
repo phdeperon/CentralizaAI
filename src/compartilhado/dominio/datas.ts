@@ -26,6 +26,13 @@ export function somarDias(data: Data, dias: number): Data {
   return paraData(new Date(a, m - 1, d + dias));
 }
 
+/** Mantém o dia. Se o mês de destino for mais curto, usa o último dia dele. */
+export function somarMesesNaData(data: Data, meses: number): Data {
+  const [a, m, d] = data.split('-').map(Number);
+  const ultimo = new Date(a, m + meses, 0).getDate();
+  return paraData(new Date(a, m - 1 + meses, Math.min(d, ultimo)));
+}
+
 export function limitesDoMes(data: Data): { de: Data; ate: Data } {
   const [a, m] = data.split('-').map(Number);
   return { de: `${data.slice(0, 7)}-01`, ate: paraData(new Date(a, m, 0)) };

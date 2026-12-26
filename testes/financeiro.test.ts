@@ -4,9 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { lerReais } from '../src/compartilhado/dominio/dinheiro.ts';
-import { dataValida, limitesDoMes, somarDias } from '../src/compartilhado/dominio/datas.ts';
+import { dataValida, limitesDoMes, somarDias, somarMesesNaData } from '../src/compartilhado/dominio/datas.ts';
 import { abrirBanco, copiarBanco } from '../src/compartilhado/infraestrutura/banco.ts';
 import { criarFinanceiro } from '../src/modulos/financeiro/aplicacao/casosDeUso.ts';
+import { dividirEmParcelas } from '../src/modulos/financeiro/dominio/parcelas.ts';
 import { repositorioSqlite } from '../src/modulos/financeiro/infraestrutura/repositorioSqlite.ts';
 
 function montar(hoje = '2026-12-25') {
@@ -67,6 +68,36 @@ test('conta muda de situação com a data, o pagamento e a edição', () => {
   assert.equal(f.listarContas().pagas[0].centavos, 2000);
   f.marcarConta('1', false);
   assert.equal(f.listarContas().pagas.length, 0);
+});
+
+test('parcelas somam o total e respeitam o fim do mês', () => {
+  const p = dividirEmParcelas(100000, 3, '2027-01-31');
+  assert.deepEqual(p.map((x) => x.centavos), [33334, 33333, 33333]);
+  assert.deepEqual(p.map((x) => x.vencimento), ['2027-01-31', '2027-02-28', '2027-03-31']);
+  assert.equal(somarMesesNaData('2026-12-15', 1), '2027-01-15');
+  assert.equal(somarMesesNaData('2027-11-30', 3), '2028-02-29');
+  for (let n = 1; n <= 72; n++) assert.equal(dividirEmParcelas(123457, n, '2026-12-01').reduce((s, x) => s + x.centavos, 0), 123457);
+  for (const n of [0, 73, 1.5, NaN]) assert.throws(() => dividirEmParcelas(1000, n, '2026-12-01'), /1 a 72/);
+  assert.throws(() => dividirEmParcelas(2, 3, '2026-12-01'), /baixo demais/);
+});
+
+test('conta parcelada: paga, edita e exclui parcelas', () => {
+  const f = montar();
+  const base = { descricao: 'Sofá', valor: '1.000,00', vencimento: '2026-12-28', categoria: 'Casa' };
+  f.salvarConta({ ...base, parcelas: '3' });
+  f.salvarConta({ ...base, descricao: 'Luz', valor: '50', parcelas: '1' });
+  const sofa = () => f.listarContas().abertas.filter((c) => c.descricao.startsWith('Sofá'));
+  assert.deepEqual(sofa().map((c) => [c.parcela, c.parcelas, c.centavos]), [[1, 3, 33334], [2, 3, 33333], [3, 3, 33333]]);
+  assert.equal(f.listarContas().totalEmAberto, 105000);
+  assert.equal(f.listarContas().abertas.find((c) => c.descricao === 'Luz')!.compra, null);
+  f.marcarConta(sofa()[0].id, true);
+  f.salvarConta({ ...base, id: sofa()[0].id, descricao: 'Sofá novo', valor: '400' });
+  assert.deepEqual(sofa().map((c) => [c.parcela, c.centavos]), [[2, 40000], [3, 33333]]);
+  f.excluirConta(sofa()[1].id, true);
+  assert.equal(sofa().length, 0);
+  assert.equal(f.listarContas().pagas.length, 1);
+  assert.equal(f.listarContas().abertas.length, 1);
+  assert.throws(() => f.salvarConta({ ...base, parcelas: 'x' }), /parcelas/);
 });
 
 test('investimentos: total, diferença e distribuição pelo valor atual', () => {

@@ -16,14 +16,15 @@ export function TelaInicio() {
   const atrasadas = abertas.filter((c) => c.situacao === 'atrasada').length;
   const logo = abertas.filter((c) => c.venceLogo).length;
   const maior = Math.max(mes.entradas, mes.saidas, 1);
-  const avisos = [
-    atrasadas && plural(atrasadas, 'conta atrasada', 'contas atrasadas'),
-    logo && `${plural(logo, 'conta vence', 'contas vencem')} nos próximos 7 dias`,
-  ].filter(Boolean);
 
   return (
     <>
-      <header className="topo"><div><h1>{porExtenso(hoje)}</h1><p>{avisos.length ? `${avisos.join(' e ')}.` : 'Nenhuma conta atrasada ou perto de vencer.'}</p></div></header>
+      <header className="abertura">
+        {atrasadas > 0 && <Link href="/financeiro/contas" className="etiqueta urgente">{plural(atrasadas, 'conta atrasada', 'contas atrasadas')}</Link>}
+        <h1>{porExtenso(hoje)}</h1>
+        {logo > 0 && <Link href="/financeiro/contas" className="etiqueta">{plural(logo, 'conta vence', 'contas vencem')} em até 7 dias</Link>}
+        {!atrasadas && !logo && <span className="etiqueta">Nenhuma conta perto de vencer</span>}
+      </header>
       <div className="inicio">
         <Link href="/financeiro" className="quadro saldo">
           <h2>Saldo de {nomeDoMes(hoje)}</h2>
@@ -36,7 +37,7 @@ export function TelaInicio() {
         <Link href="/financeiro/contas" className="quadro proximas">
           <h2>Próximas contas</h2>
           {abertas.length ? <>
-            <ul>{abertas.slice(0, 4).map((c) => <li key={c.id}><span>{c.descricao}</span><strong className={c.situacao === 'atrasada' ? 'negativo' : undefined}>{c.situacao === 'atrasada' ? 'Atrasada, ' : ''}{emBrasileiro(c.vencimento)}</strong></li>)}</ul>
+            <ul>{abertas.slice(0, 4).map((c) => <li key={c.id}><span>{c.descricao}{c.parcela && ` (${c.parcela}/${c.parcelas})`}</span><strong className={c.situacao === 'atrasada' ? 'negativo' : undefined}>{c.situacao === 'atrasada' ? 'Atrasada, ' : ''}{emBrasileiro(c.vencimento)}</strong></li>)}</ul>
             <p>Em aberto: {emReais(totalEmAberto)}</p>
           </> : <p>Nenhuma conta em aberto.</p>}
         </Link>

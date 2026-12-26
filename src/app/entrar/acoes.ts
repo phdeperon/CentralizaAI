@@ -16,7 +16,7 @@ export async function criarSenha(_: EstadoDaEntrada, dados: FormData): Promise<E
   if (senha !== dados.get('repetir')) return { erro: 'As senhas não são iguais.' };
   gravarPreferencia('senha', protegerSenha(senha));
   await abrirSessao();
-  redirect('/');
+  redirect('/inicio');
 }
 
 export async function entrar(_: EstadoDaEntrada, dados: FormData): Promise<EstadoDaEntrada> {
@@ -29,7 +29,7 @@ export async function entrar(_: EstadoDaEntrada, dados: FormData): Promise<Estad
   }
   falhas.total = 0;
   await abrirSessao();
-  redirect('/');
+  redirect('/inicio');
 }
 
 export async function sair() {

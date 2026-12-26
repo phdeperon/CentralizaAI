@@ -78,3 +78,26 @@ test('caminhos do navegador não saem da pasta', () => {
     assert.throws(() => c.abrir(ruim), /inválido/, ruim);
   }
 });
+
+test('pastas dentro de pastas', () => {
+  const { c } = montar();
+  c.criarPasta('Casa');
+  c.criarPasta('Jardim', 'Casa');
+  c.criarPasta('Jardim');
+  assert.deepEqual(c.pastas(), ['Casa', 'Casa/Jardim', 'Jardim']);
+  assert.throws(() => c.criarPasta('jardim', 'Casa'), /Já existe/);
+  assert.throws(() => c.criarPasta('X', 'Não há'), /não existe/);
+  assert.equal(c.criar('Rosas', 'Casa/Jardim'), 'Casa/Jardim/Rosas.md');
+});
+
+test('grafo liga anotações sem repetir e sempre com o mesmo desenho', () => {
+  const { c } = montar();
+  c.criar('A', '', '[[B]] [[b]] [[A]] [[Futura]]');
+  c.criar('B', '', '[[a]]');
+  c.criar('Sozinha', '');
+  const g = c.grafo();
+  assert.deepEqual(g.pontos.map((p) => [p.titulo, p.caminho, p.ligacoes]), [['A', 'A.md', 2], ['B', 'B.md', 1], ['Sozinha', 'Sozinha.md', 0], ['Futura', null, 1]]);
+  assert.equal(g.linhas.length, 2);
+  assert.deepEqual(c.grafo(), g);
+  assert.ok(g.pontos.every((p, i) => g.pontos.every((o, j) => i === j || Math.hypot(p.x - o.x, p.y - o.y) > 30)));
+});

@@ -2,6 +2,7 @@ import { emBrasileiro } from '../../../compartilhado/dominio/datas.ts';
 import { emReais } from '../../../compartilhado/dominio/dinheiro.ts';
 import { Barra } from '../../../compartilhado/interface/Barra.tsx';
 import { financeiro } from '../composicao.ts';
+import { Abas } from './Abas.tsx';
 import { excluirInvestimento } from './acoes.ts';
 import { Excluir, FormularioInvestimento } from './formularios.tsx';
 
@@ -16,6 +17,7 @@ export function TelaInvestimentos() {
         <div><h1>Investimentos</h1><p>Valores informados por você</p></div>
         <FormularioInvestimento tipos={tipos} />
       </header>
+      <Abas atual="investimentos" />
       {itens.length === 0 ? (
         <div className="vazio"><h2>Nenhum investimento cadastrado</h2><p>Cadastre o primeiro para ver o total e a distribuição por tipo.</p></div>
       ) : (

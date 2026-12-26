@@ -1,5 +1,6 @@
 import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
 import { interpretar, normalizar, trocarLink, validarNome, type Anotacao } from '../dominio/anotacao.ts';
+import { montarGrafo } from '../dominio/grafo.ts';
 import type { RepositorioDeAnotacoes } from './contratos.ts';
 
 export type Busca = { texto?: string; pasta?: string; tag?: string };
@@ -33,6 +34,7 @@ export function criarCerebro(repositorio: RepositorioDeAnotacoes) {
         && (pasta === undefined || a.pasta === pasta)
         && (!tag || a.tags.includes(tag)));
     },
+    grafo: () => montarGrafo(todas()),
     abrir(caminho: string) {
       const arquivo = repositorio.ler(caminho);
       if (!arquivo) return undefined;
@@ -73,8 +75,9 @@ export function criarCerebro(repositorio: RepositorioDeAnotacoes) {
       existente(caminho);
       repositorio.descartar(caminho);
     },
-    criarPasta(nome: string) {
-      const limpo = validarNome(nome);
+    criarPasta(nome: string, dentro = '') {
+      if (dentro && !repositorio.pastas().includes(dentro)) throw new ErroDeValidacao('Esta pasta não existe mais.');
+      const limpo = `${dentro && `${dentro}/`}${validarNome(nome)}`;
       if (repositorio.pastas().some((p) => igual(p, limpo))) throw new ErroDeValidacao('Já existe uma pasta com esse nome.');
       repositorio.criarPasta(limpo);
     },

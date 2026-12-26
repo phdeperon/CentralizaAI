@@ -3,7 +3,7 @@ import type { RepositorioFinanceiro } from '../aplicacao/contratos.ts';
 import type { Extrato, Proposta } from '../dominio/extrato.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
 
-const CONTA = 'id, descricao, centavos, vencimento, categoria, paga_em AS pagaEm';
+const CONTA = 'id, descricao, centavos, vencimento, categoria, paga_em AS pagaEm, compra, parcela, parcelas';
 
 export function repositorioSqlite(banco: () => Banco): RepositorioFinanceiro {
   const um = <T>(sql: string, id: string) => banco().prepare(sql).get(id) as T | undefined;
@@ -25,10 +25,10 @@ export function repositorioSqlite(banco: () => Banco): RepositorioFinanceiro {
   return {
     contas: {
       gravar(c) {
-        banco().prepare(`INSERT INTO contas VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET
+        banco().prepare(`INSERT INTO contas (id, descricao, centavos, vencimento, categoria, paga_em, compra, parcela, parcelas) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET
           descricao = excluded.descricao, centavos = excluded.centavos, vencimento = excluded.vencimento,
           categoria = excluded.categoria, paga_em = excluded.paga_em`)
-          .run(c.id, c.descricao, c.centavos, c.vencimento, c.categoria, c.pagaEm);
+          .run(c.id, c.descricao, c.centavos, c.vencimento, c.categoria, c.pagaEm, c.compra, c.parcela, c.parcelas);
       },
       buscar: (id) => um<Conta>(`SELECT ${CONTA} FROM contas WHERE id = ?`, id),
       excluir: excluir('contas'),

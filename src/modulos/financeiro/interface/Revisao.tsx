@@ -32,7 +32,7 @@ export function Revisao({ propostas, categorias }: { propostas: Item[]; categori
         <div className="botoes">
           <button type="button" className="botao principal" disabled={enviando}
             onClick={() => confirmar([...lista.current!.querySelectorAll<HTMLFormElement>('form[data-seguro]')])}>
-            {repetidos ? `Confirmar os ${seguros.length} sem duplicidade` : `Confirmar todos (${seguros.length})`}
+            {repetidos ? `Confirmar ${seguros.length === 1 ? 'o único' : `os ${seguros.length}`} sem duplicidade` : `Confirmar todos (${seguros.length})`}
           </button>
         </div>
       )}

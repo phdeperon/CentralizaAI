@@ -2,8 +2,10 @@ import { paraCampo } from '../../../compartilhado/dominio/dinheiro.ts';
 import { paraData } from '../../../compartilhado/dominio/datas.ts';
 import { Campo } from '../../../compartilhado/interface/Campo.tsx';
 import { Dialogo } from '../../../compartilhado/interface/Dialogo.tsx';
+import type { ReactNode } from 'react';
 import type { Resposta } from '../../../compartilhado/interface/acao.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
+import { Parcelamento } from './Parcelamento.tsx';
 import { salvarConta, salvarInvestimento, salvarLancamento } from './acoes.ts';
 
 const TIPOS = ['Ações', 'Criptomoedas', 'Fundos', 'Poupança', 'Previdência', 'Renda fixa'];
@@ -18,11 +20,14 @@ const modo = (nome?: string) => nome
 
 export function FormularioConta({ conta, categorias }: { conta?: Conta; categorias: string[] }) {
   return (
-    <Dialogo rotulo="Nova conta" {...modo(conta?.descricao)} titulo={conta ? 'Editar conta' : 'Nova conta'} acao={salvarConta}>
+    <Dialogo rotulo="Nova conta" {...modo(conta && (conta.parcela ? `${conta.descricao}, parcela ${conta.parcela} de ${conta.parcelas}` : conta.descricao))} titulo={conta ? 'Editar conta' : 'Nova conta'} acao={salvarConta}>
       <input type="hidden" name="id" defaultValue={conta?.id} />
       <Campo rotulo="Descrição" name="descricao" defaultValue={conta?.descricao} />
-      <CampoValor centavos={conta?.centavos} />
-      <Campo rotulo="Vencimento" name="vencimento" type="date" defaultValue={conta?.vencimento} />
+      {conta ? <>
+        <CampoValor centavos={conta.centavos} />
+        <Campo rotulo="Vencimento" name="vencimento" type="date" defaultValue={conta.vencimento} />
+        {conta.parcela && <p className="nota">Parcela {conta.parcela} de {conta.parcelas}. A mudança vale só para ela.</p>}
+      </> : <Parcelamento />}
       <Campo rotulo="Categoria" name="categoria" sugestoes={categorias} defaultValue={conta?.categoria} />
     </Dialogo>
   );
@@ -57,11 +62,12 @@ export function FormularioInvestimento({ investimento, tipos }: { investimento?:
   );
 }
 
-type PropsExcluir = { id: string; nome: string; acao: (d: FormData) => Promise<Resposta> };
-export function Excluir({ id, nome, acao }: PropsExcluir) {
+type PropsExcluir = { id: string; nome: string; acao: (d: FormData) => Promise<Resposta>; children?: ReactNode };
+export function Excluir({ id, nome, acao, children }: PropsExcluir) {
   return (
     <Dialogo rotulo="Excluir" nome={`Excluir ${nome}`} titulo={`Excluir “${nome}”?`} acao={acao} confirmar="Excluir" estilo="perigo">
       <input type="hidden" name="id" defaultValue={id} />
+      {children}
       <p>Esta exclusão não pode ser desfeita.</p>
     </Dialogo>
   );

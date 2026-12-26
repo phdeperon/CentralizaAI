@@ -3,6 +3,7 @@ import Link from 'next/link';
 const ABAS = {
   lancamentos: ['/financeiro', 'Lançamentos'],
   contas: ['/financeiro/contas', 'Contas a pagar'],
+  investimentos: ['/financeiro/investimentos', 'Investimentos'],
   importar: ['/financeiro/importar', 'Importar extrato'],
   relatorios: ['/financeiro/relatorios', 'Relatórios'],
 } as const;

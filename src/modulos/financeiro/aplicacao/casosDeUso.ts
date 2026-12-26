@@ -2,6 +2,7 @@ import { lerData } from '../../../compartilhado/dominio/datas.ts';
 import { lerReais } from '../../../compartilhado/dominio/dinheiro.ts';
 import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
 import { resumir, resumirInvestimentos, situacao, somar, venceLogo } from '../dominio/calculos.ts';
+import { dividirEmParcelas } from '../dominio/parcelas.ts';
 import type { Filtro } from '../dominio/tipos.ts';
 import type { Colecao, Dependencias } from './contratos.ts';
 
@@ -26,7 +27,7 @@ function existente<T extends { id: string }>(colecao: Colecao<T>, id: string): T
   return item;
 }
 
-export type DadosDeConta = { id?: string; descricao: string; valor: string; vencimento: string; categoria: string };
+export type DadosDeConta = { id?: string; descricao: string; valor: string; vencimento: string; categoria: string; parcelas?: string };
 export type DadosDeLancamento = { id?: string; tipo: string; descricao: string; valor: string; data: string; categoria: string };
 export type DadosDeInvestimento = { id?: string; nome: string; tipo: string; investido: string; atual: string; data: string };
 
@@ -35,20 +36,31 @@ export function criarFinanceiro({ repositorio, hoje, novoId }: Dependencias) {
 
   return {
     salvarConta(d: DadosDeConta) {
-      const atual = d.id ? existente(contas, d.id) : undefined;
-      contas.gravar({
-        id: atual?.id ?? novoId(),
-        descricao: texto(d.descricao, 'descrição'),
-        centavos: valor(d.valor),
-        vencimento: lerData(d.vencimento),
-        categoria: texto(d.categoria, 'categoria'),
-        pagaEm: atual?.pagaEm ?? null,
+      const comum = { descricao: texto(d.descricao, 'descrição'), categoria: texto(d.categoria, 'categoria') };
+      const centavos = valor(d.valor);
+      const vencimento = lerData(d.vencimento);
+      // Editar muda só a conta escolhida. As outras parcelas da compra continuam como estão.
+      if (d.id) return contas.gravar({ ...existente(contas, d.id), ...comum, centavos, vencimento });
+
+      const parcelas = dividirEmParcelas(centavos, Number(d.parcelas || 1), vencimento);
+      const compra = parcelas.length > 1 ? novoId() : null;
+      repositorio.transacao(() => {
+        for (const p of parcelas) contas.gravar({
+          ...comum, id: novoId(), centavos: p.centavos, vencimento: p.vencimento, pagaEm: null,
+          compra, parcela: compra ? p.numero : null, parcelas: compra ? parcelas.length : null,
+        });
       });
     },
     marcarConta(id: string, paga: boolean) {
       contas.gravar({ ...existente(contas, id), pagaEm: paga ? hoje() : null });
     },
-    excluirConta: (id: string) => contas.excluir(id),
+    excluirConta(id: string, todasEmAberto = false) {
+      const compra = todasEmAberto ? existente(contas, id).compra : null;
+      if (!compra) return contas.excluir(id);
+      repositorio.transacao(() => {
+        for (const c of contas.listar()) if (c.compra === compra && !c.pagaEm) contas.excluir(c.id);
+      });
+    },
     listarContas() {
       const dia = hoje();
       const todas = contas.listar().map((c) => ({ ...c, situacao: situacao(c, dia), venceLogo: venceLogo(c, dia) }));

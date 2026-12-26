@@ -1,6 +1,10 @@
 import type { Data } from '../../../compartilhado/dominio/datas.ts';
 
-export type Conta = { id: string; descricao: string; centavos: number; vencimento: Data; categoria: string; pagaEm: Data | null };
+export type Conta = {
+  id: string; descricao: string; centavos: number; vencimento: Data; categoria: string; pagaEm: Data | null;
+  /** Une as parcelas da mesma compra. Fica vazio em conta sem parcelamento. */
+  compra: string | null; parcela: number | null; parcelas: number | null;
+};
 export type Situacao = 'paga' | 'atrasada' | 'pendente';
 
 export type TipoDeLancamento = 'entrada' | 'saida';

@@ -8,14 +8,14 @@ const id = (d: FormData) => campo(d, 'id') || undefined;
 
 export async function salvarConta(d: FormData) {
   return executar(() => financeiro.salvarConta({
-    id: id(d), descricao: campo(d, 'descricao'), valor: campo(d, 'valor'), vencimento: campo(d, 'vencimento'), categoria: campo(d, 'categoria'),
+    id: id(d), descricao: campo(d, 'descricao'), valor: campo(d, 'valor'), vencimento: campo(d, 'vencimento'), categoria: campo(d, 'categoria'), parcelas: campo(d, 'parcelas'),
   }));
 }
 export async function marcarConta(d: FormData) {
   await executar(() => financeiro.marcarConta(campo(d, 'id'), campo(d, 'paga') === 'sim'));
 }
 export async function excluirConta(d: FormData) {
-  return executar(() => financeiro.excluirConta(campo(d, 'id')));
+  return executar(() => financeiro.excluirConta(campo(d, 'id'), campo(d, 'quais') === 'abertas'));
 }
 
 export async function salvarLancamento(d: FormData) {

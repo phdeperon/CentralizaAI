@@ -32,8 +32,3 @@ export function validarNome(nome: string): string {
   if (/^\.|\.$/.test(limpo) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(limpo)) throw new ErroDeValidacao('Escolha outro nome.');
   return limpo;
 }
-
-export function resumo(texto: string): string {
-  const linha = texto.split('\n').map((l) => l.replace(/^#+\s+|^[-*]\s+|\*\*|\[\[|\]\]/g, '').trim()).find(Boolean) ?? '';
-  return linha.length > 90 ? `${linha.slice(0, 90).trimEnd()}…` : linha;
-}

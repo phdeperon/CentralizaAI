@@ -1,22 +1,21 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Icone, type NomeDoIcone } from './Icone.tsx';
 
-const itens = [
-  { href: '/', nome: 'Início', curto: 'Início' },
-  { href: '/financeiro', nome: 'Meu Financeiro', curto: 'Financeiro' },
-  { href: '/financeiro/investimentos', nome: 'Investimentos', curto: 'Investir', dentro: true },
-  { href: '/cerebro', nome: 'Meu Segundo Cérebro', curto: 'Cérebro' },
+const itens: { href: string; nome: string; curto: string; icone: NomeDoIcone }[] = [
+  { href: '/inicio', nome: 'Início', curto: 'Início', icone: 'inicio' },
+  { href: '/financeiro', nome: 'Meu Financeiro', curto: 'Financeiro', icone: 'financeiro' },
+  { href: '/cerebro', nome: 'Meu Segundo Cérebro', curto: 'Cérebro', icone: 'cerebro' },
 ];
 
 export function Navegacao() {
   const rota = usePathname();
-  const ativo = itens.filter((i) => rota === i.href || (i.href !== '/' && rota.startsWith(`${i.href}/`))).at(-1);
   return (
     <nav aria-label="Seções">
       {itens.map((i) => (
-        <Link key={i.href} href={i.href} className={i.dentro ? 'dentro' : undefined} aria-current={i === ativo ? 'page' : undefined}>
-          <span className="longo">{i.nome}</span><span className="curto" aria-hidden="true">{i.curto}</span>
+        <Link key={i.href} href={i.href} data-passagem={i.href === '/inicio' ? 'o Início' : i.nome} aria-current={rota === i.href || rota.startsWith(`${i.href}/`) ? 'page' : undefined}>
+          <Icone nome={i.icone} /><span className="longo">{i.nome}</span><span className="curto" aria-hidden="true">{i.curto}</span>
         </Link>
       ))}
     </nav>

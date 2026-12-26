@@ -15,3 +15,9 @@ prompt-app-anotacoes.txt
 # Chave da API
 chave-gemini*
 gemini-chave*
+
+# Vídeo de referência visual, mantido só neste computador
+*.mp4
+
+# Guia de design, mantido só neste computador
+README-DESIGN/
