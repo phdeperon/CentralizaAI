@@ -7,6 +7,9 @@ import { lerReais } from '../src/compartilhado/dominio/dinheiro.ts';
 import { dataValida, limitesDoMes, somarDias, somarMesesNaData } from '../src/compartilhado/dominio/datas.ts';
 import { abrirBanco, copiarBanco } from '../src/compartilhado/infraestrutura/banco.ts';
 import { criarFinanceiro } from '../src/modulos/financeiro/aplicacao/casosDeUso.ts';
+import { agruparPorCompra } from '../src/modulos/financeiro/dominio/agrupar.ts';
+import { buscarPorDescricao } from '../src/modulos/financeiro/dominio/busca.ts';
+import { ordenarPorValor, proximaOrdem } from '../src/modulos/financeiro/dominio/ordem.ts';
 import { dividirEmParcelas } from '../src/modulos/financeiro/dominio/parcelas.ts';
 import { repositorioSqlite } from '../src/modulos/financeiro/infraestrutura/repositorioSqlite.ts';
 
@@ -125,4 +128,28 @@ test('dados persistem e as cópias diárias ficam em sete', () => {
     c.close();
   }
   fs.rmSync(pasta, { recursive: true });
+});
+
+test('busca por descrição ignora acentos, maiúsculas e ordem das palavras', () => {
+  const itens = ['Padaria São João', 'ZUL Regularizacao 2LCN SP BRA', 'ZUL 10 cartoes'].map((descricao) => ({ descricao }));
+  const nomes = (b: string) => buscarPorDescricao(itens, b).map((i) => i.descricao);
+  assert.deepEqual(nomes('sao'), ['Padaria São João']);
+  assert.deepEqual(nomes('REGULARIZAÇÃO zul'), ['ZUL Regularizacao 2LCN SP BRA']);
+  assert.equal(nomes('zul').length, 2);
+  assert.equal(nomes('  ').length, 3);
+  assert.deepEqual(nomes('(['), []);
+});
+
+test('ordena por valor nos dois sentidos e volta à ordem original', () => {
+  const itens = [500, 90000, 20, 500].map((centavos, id) => ({ id, centavos }));
+  const ids = (o: 'maior' | 'menor' | null) => ordenarPorValor(itens, o).map((i) => i.id);
+  assert.deepEqual(ids('maior'), [1, 0, 3, 2]);
+  assert.deepEqual(ids('menor'), [2, 0, 3, 1]);
+  assert.deepEqual(ids(null), [0, 1, 2, 3]);
+  assert.deepEqual([null, 'maior', 'menor'].map((o) => proximaOrdem(o as never)), ['maior', 'menor', null]);
+});
+
+test('agrupa as parcelas da mesma compra e mantém a ordem', () => {
+  const contas = [['a1', 'a'], ['luz', null], ['a2', 'a'], ['b1', 'b'], ['a3', 'a']].map(([id, compra]) => ({ id: id!, compra: compra ?? null }));
+  assert.deepEqual(agruparPorCompra(contas).map((g) => [g.principal.id, g.outras.map((c) => c.id)]), [['a1', ['a2', 'a3']], ['luz', []], ['b1', []]]);
 });

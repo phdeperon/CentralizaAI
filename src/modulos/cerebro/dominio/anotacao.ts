@@ -1,10 +1,11 @@
+import { normalizar } from '../../../compartilhado/dominio/texto.ts';
 import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
 
 export type Arquivo = { caminho: string; texto: string; versao: number };
 export type Anotacao = Arquivo & { titulo: string; pasta: string; tags: string[]; links: string[] };
 
 /** Ignora maiúsculas e acentos, para que "calendario" encontre "Calendário". */
-export const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export { normalizar };
 
 export const extrairLinks = (texto: string) =>
   [...new Set([...texto.matchAll(/\[\[([^\[\]|\n]+)(?:\|[^\[\]\n]*)?\]\]/g)].map((m) => m[1].trim()))];

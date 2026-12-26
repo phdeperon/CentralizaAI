@@ -7,7 +7,8 @@ const CONTA = 'id, descricao, centavos, vencimento, categoria, paga_em AS pagaEm
 
 export function repositorioSqlite(banco: () => Banco): RepositorioFinanceiro {
   const um = <T>(sql: string, id: string) => banco().prepare(sql).get(id) as T | undefined;
-  const todos = <T>(sql: string, ...valores: string[]) => banco().prepare(sql).all(...valores) as T[];
+  // O SQLite devolve linhas sem protótipo, que o Next não aceita enviar ao navegador.
+  const todos = <T>(sql: string, ...valores: string[]) => banco().prepare(sql).all(...valores).map((l) => ({ ...l })) as T[];
   const excluir = (tabela: string) => (id: string) => { banco().prepare(`DELETE FROM ${tabela} WHERE id = ?`).run(id); };
 
   function transacao<T>(fazer: () => T): T {
