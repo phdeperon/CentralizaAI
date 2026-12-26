@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
 
+// Preenchida só por ferramentas/instalador.mjs: gera o servidor completo em uma pasta à parte.
+const instalador = process.env.CENTRALIZA_INSTALADOR;
+
 const config: NextConfig = {
+  ...(instalador && { output: 'standalone' as const, distDir: instalador }),
   poweredByHeader: false,
   devIndicators: false,
   // Um pouco acima do limite de 10 MB do PDF, por causa do restante do formulário.

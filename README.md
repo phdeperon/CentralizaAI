@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/TypeScript-17181c?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Next.js-17181c?logo=nextdotjs&logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/SQLite-17181c?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Electron-17181c?logo=electron&logoColor=white" alt="Electron">
 </p>
 
 <p align="center"><img src="docs/inicio.jpg" alt="Tela inicial com saldo da conta, próximas contas, últimas anotações e total investido, com dados de exemplo" width="800"></p>
@@ -41,10 +42,14 @@ Anotações em Markdown, organizadas em pastas e tags, ligadas entre si e exibid
 
 ## Privacidade
 
-- As finanças ficam em uma pasta própria do usuário e as anotações em `Minhas Anotações`, na raiz do projeto. As duas ficam fora do repositório.
+- As finanças e as anotações (`Minhas Anotações`) ficam em pastas do próprio usuário, fora do repositório e do instalador.
 - O extrato só é enviado à IA depois de uma autorização explícita.
 - A explicação do relatório, feita só a pedido, usa os totais por mês e por categoria, sem as descrições dos lançamentos.
 - A chave da API fica no servidor local e nunca chega ao navegador.
+
+## Programa para Windows
+
+O CentralizaAI também é distribuído como um instalador `.exe`, com janela própria e o banco SQLite já embutido. O servidor atende só o próprio computador, e os dados continuam no lugar quando o programa é atualizado ou removido.
 
 ## Arquitetura
 

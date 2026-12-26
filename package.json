@@ -11,6 +11,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "rede": "node ferramentas/rede.mjs",
+    "instalador": "node ferramentas/instalador.mjs",
     "tipos": "tsc --noEmit",
     "test": "node --test \"testes/*.test.ts\""
   },
@@ -24,6 +25,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "electron-builder": "^26.18.0",
     "typescript": "^7.1.2"
   }
 }
