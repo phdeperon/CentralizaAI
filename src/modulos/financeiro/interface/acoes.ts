@@ -1,8 +1,10 @@
 'use server';
-import { campo, executar } from '../../../compartilhado/interface/acao.ts';
+import { campo, consultar, executar } from '../../../compartilhado/interface/acao.ts';
 import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
+import type { Sugestao } from '../../../compartilhado/dominio/imagem.ts';
+import { lerTexto } from '../../../compartilhado/dominio/texto.ts';
 import type { Confirmacao } from '../aplicacao/extratos.ts';
-import { extratos, financeiro, relatorios } from '../composicao.ts';
+import { buscarLogos, extratos, financeiro, relatorios } from '../composicao.ts';
 
 const id = (d: FormData) => campo(d, 'id') || undefined;
 
@@ -38,6 +40,18 @@ export async function salvarInvestimento(d: FormData) {
 }
 export async function excluirInvestimento(d: FormData) {
   return executar(() => financeiro.excluirInvestimento(campo(d, 'id')));
+}
+
+export async function salvarAssinatura(d: FormData) {
+  return executar(() => financeiro.salvarAssinatura({
+    id: id(d), nome: campo(d, 'nome'), preco: campo(d, 'preco'), renovacao: campo(d, 'renovacao'), ciclo: campo(d, 'ciclo'), imagem: campo(d, 'imagem'),
+  }));
+}
+export async function excluirAssinatura(d: FormData) {
+  return executar(() => financeiro.excluirAssinatura(campo(d, 'id')));
+}
+export async function buscarLogoDaAssinatura(nome: string) {
+  return consultar<{ sugestoes?: Sugestao[] }>(async () => ({ sugestoes: await buscarLogos(lerTexto(String(nome), 'nome')) }));
 }
 
 export async function importarExtrato(d: FormData) {

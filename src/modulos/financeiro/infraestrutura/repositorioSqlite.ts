@@ -1,5 +1,6 @@
-import type { Banco } from '../../../compartilhado/infraestrutura/banco.ts';
+import { emTransacao, type Banco } from '../../../compartilhado/infraestrutura/banco.ts';
 import type { RepositorioFinanceiro } from '../aplicacao/contratos.ts';
+import type { Assinatura } from '../dominio/assinatura.ts';
 import type { Extrato, Proposta } from '../dominio/extrato.ts';
 import type { Conferencia, SaldoInformado } from '../dominio/saldo.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
@@ -12,17 +13,7 @@ export function repositorioSqlite(banco: () => Banco): RepositorioFinanceiro {
   const todos = <T>(sql: string, ...valores: string[]) => banco().prepare(sql).all(...valores).map((l) => ({ ...l })) as T[];
   const excluir = (tabela: string) => (id: string) => { banco().prepare(`DELETE FROM ${tabela} WHERE id = ?`).run(id); };
 
-  function transacao<T>(fazer: () => T): T {
-    banco().exec('BEGIN IMMEDIATE');
-    try {
-      const resultado = fazer();
-      banco().exec('COMMIT');
-      return resultado;
-    } catch (erro) {
-      banco().exec('ROLLBACK');
-      throw erro;
-    }
-  }
+  const transacao = <T>(fazer: () => T): T => emTransacao(banco(), fazer);
 
   return {
     contas: {
@@ -63,6 +54,16 @@ export function repositorioSqlite(banco: () => Banco): RepositorioFinanceiro {
       buscar: (id) => um<Investimento>('SELECT * FROM investimentos WHERE id = ?', id),
       excluir: excluir('investimentos'),
       listar: () => todos<Investimento>('SELECT * FROM investimentos ORDER BY atual DESC, nome'),
+    },
+    assinaturas: {
+      gravar(a) {
+        banco().prepare(`INSERT INTO assinaturas (id, nome, centavos, renovacao, ciclo, imagem) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET
+          nome = excluded.nome, centavos = excluded.centavos, renovacao = excluded.renovacao, ciclo = excluded.ciclo, imagem = excluded.imagem`)
+          .run(a.id, a.nome, a.centavos, a.renovacao, a.ciclo, a.imagem);
+      },
+      buscar: (id) => um<Assinatura>('SELECT * FROM assinaturas WHERE id = ?', id),
+      excluir: excluir('assinaturas'),
+      listar: () => todos<Assinatura>('SELECT * FROM assinaturas ORDER BY nome'),
     },
     saldo: {
       ler: () => todos<SaldoInformado>('SELECT centavos, data FROM saldo_da_conta')[0],

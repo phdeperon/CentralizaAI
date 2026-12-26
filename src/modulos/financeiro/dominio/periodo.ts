@@ -25,3 +25,9 @@ export function contarDias({ de, ate }: Periodo): number {
   const utc = (d: Data) => { const [a, m, dia] = d.split('-').map(Number); return Date.UTC(a, m - 1, dia); };
   return Math.round((utc(ate) - utc(de)) / 86_400_000) + 1;
 }
+
+/** Do primeiro ao último dia do mesmo mês. */
+export function mesInteiro({ de, ate }: Periodo): boolean {
+  const mes = limitesDoMes(de);
+  return mes.de === de && mes.ate === ate;
+}

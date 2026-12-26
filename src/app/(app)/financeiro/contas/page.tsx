@@ -1,7 +1,7 @@
 import { exigirSessao } from '../../../../compartilhado/infraestrutura/sessao.ts';
-import { TelaContas } from '../../../../modulos/financeiro/index.ts';
+import { TelaContas, type ParametrosDeContas } from '../../../../modulos/financeiro/index.ts';
 
-export default async function Pagina() {
+export default async function Pagina({ searchParams }: { searchParams: Promise<ParametrosDeContas> }) {
   await exigirSessao();
-  return <TelaContas />;
+  return <TelaContas {...await searchParams} />;
 }

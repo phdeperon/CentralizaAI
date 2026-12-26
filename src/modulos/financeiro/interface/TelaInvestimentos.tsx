@@ -1,10 +1,11 @@
 import { emBrasileiro } from '../../../compartilhado/dominio/datas.ts';
 import { emReais } from '../../../compartilhado/dominio/dinheiro.ts';
 import { Barra } from '../../../compartilhado/interface/Barra.tsx';
+import { Excluir } from '../../../compartilhado/interface/Excluir.tsx';
 import { financeiro } from '../composicao.ts';
 import { Abas } from './Abas.tsx';
 import { excluirInvestimento } from './acoes.ts';
-import { Excluir, FormularioInvestimento } from './formularios.tsx';
+import { FormularioInvestimento } from './formularios.tsx';
 
 const comSinal = (v: number) => (v > 0 ? `+ ${emReais(v)}` : v < 0 ? `− ${emReais(-v)}` : emReais(0));
 

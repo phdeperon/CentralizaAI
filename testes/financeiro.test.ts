@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import { lerReais } from '../src/compartilhado/dominio/dinheiro.ts';
 import { comBarras, deBrasileiro, dataValida, limitesDoMes, somarDias, somarMesesNaData } from '../src/compartilhado/dominio/datas.ts';
 import { abrirBanco, copiarBanco } from '../src/compartilhado/infraestrutura/banco.ts';
+import { criarAlbum } from '../src/compartilhado/infraestrutura/imagens.ts';
 import { criarFinanceiro } from '../src/modulos/financeiro/aplicacao/casosDeUso.ts';
+import { proximaRenovacao } from '../src/modulos/financeiro/dominio/assinatura.ts';
 import { agruparPorCompra } from '../src/modulos/financeiro/dominio/agrupar.ts';
 import { buscarPorDescricao } from '../src/modulos/financeiro/dominio/busca.ts';
 import { ordenarPorValor, proximaOrdem } from '../src/modulos/financeiro/dominio/ordem.ts';
@@ -17,7 +19,7 @@ import { repositorioSqlite } from '../src/modulos/financeiro/infraestrutura/repo
 function montar(hoje = '2026-12-25') {
   const banco = abrirBanco(':memory:');
   let n = 0;
-  return criarFinanceiro({ repositorio: repositorioSqlite(() => banco), hoje: () => hoje, novoId: () => String(++n) });
+  return criarFinanceiro({ repositorio: repositorioSqlite(() => banco), album: criarAlbum(() => banco), hoje: () => hoje, novoId: () => String(++n) });
 }
 const mes = { de: '2026-12-01', ate: '2026-12-31' };
 
@@ -182,4 +184,42 @@ test('saldo da conta parte do valor informado e soma só os dias seguintes, até
   assert.equal(f.saldoDaConta()!.centavos, -1000);
   assert.throws(() => f.informarSaldo({ valor: '1', data: '2026-12-26' }), /hoje/);
   assert.throws(() => f.informarSaldo({ valor: '--1', data: '2026-12-25' }), /formato/);
+});
+
+test('contas do período: a pagar, pago e atrasadas de antes', () => {
+  const f = montar();
+  const conta = (descricao: string, valor: string, vencimento: string, parcelas = '1') => f.salvarConta({ descricao, valor, vencimento, categoria: 'Casa', parcelas });
+  conta('Luz', '100', '2026-12-10');
+  conta('Notebook', '3000', '2026-12-31', '3');
+  conta('Água', '50', '2027-01-31');
+  f.marcarConta(f.listarContas().abertas.find((c) => c.descricao === 'Água')!.id, true);
+  const janeiro = f.contasDoPeriodo({ de: '2027-01-01', ate: '2027-01-31' });
+  assert.deepEqual([janeiro.totalAPagar, janeiro.totalPago, janeiro.total], [100000, 5000, 105000]);
+  assert.deepEqual(janeiro.abertas.map((c) => c.parcela), [2]);
+  assert.deepEqual(janeiro.atrasadasAntes.map((c) => c.descricao), ['Luz']);
+  assert.equal(f.contasDoPeriodo({ de: '2028-01-01', ate: '2028-01-31' }).total, 0);
+});
+
+test('assinatura: próxima renovação e custo', () => {
+  const proxima = (renovacao: string, ciclo: 'mensal' | 'anual', hoje: string) => proximaRenovacao({ renovacao, ciclo }, hoje);
+  assert.equal(proxima('2026-12-25', 'mensal', '2026-12-25'), '2026-12-25');
+  assert.equal(proxima('2026-01-31', 'mensal', '2026-02-10'), '2026-02-28');
+  assert.equal(proxima('2026-01-31', 'mensal', '2026-03-01'), '2026-03-31');
+  assert.equal(proxima('2026-11-20', 'mensal', '2026-12-25'), '2027-01-20');
+  assert.equal(proxima('2024-02-29', 'anual', '2026-12-25'), '2027-02-28');
+  assert.equal(proxima('2027-06-01', 'anual', '2026-12-25'), '2027-06-01');
+
+  const f = montar('2027-02-10');
+  const base = { nome: 'Netflix', preco: '20,90', renovacao: '2027-01-31', ciclo: 'mensal', imagem: '' };
+  f.salvarAssinatura(base);
+  f.salvarAssinatura({ ...base, nome: 'Domínio', preco: '60', ciclo: 'anual' });
+  const { itens, porMes, porAno } = f.consultarAssinaturas();
+  assert.deepEqual([porMes, porAno], [2590, 31080]);
+  assert.deepEqual(itens.map((a) => [a.nome, a.proxima]), [['Netflix', '2027-02-28'], ['Domínio', '2028-01-31']]);
+  // Salvar sem mexer na data mantém o dia 31.
+  f.salvarAssinatura({ ...base, id: itens[0].id, preco: '25', renovacao: itens[0].proxima });
+  assert.equal(f.consultarAssinaturas().itens[0].renovacao, '2027-01-31');
+  assert.throws(() => f.salvarAssinatura({ ...base, ciclo: 'semanal' }), /mensal ou anual/);
+  f.excluirAssinatura(itens[0].id);
+  assert.equal(f.consultarAssinaturas().itens.length, 1);
 });

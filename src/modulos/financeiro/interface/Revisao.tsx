@@ -1,10 +1,10 @@
 'use client';
 import { useRef, useState, useTransition } from 'react';
 import { paraCampo } from '../../../compartilhado/dominio/dinheiro.ts';
+import { Excluir } from '../../../compartilhado/interface/Excluir.tsx';
 import type { Proposta } from '../dominio/extrato.ts';
 import { confirmarPropostas, descartarProposta } from './acoes.ts';
 import { CampoData } from './CampoData.tsx';
-import { Excluir } from './formularios.tsx';
 
 type Item = Proposta & { duplicado?: string };
 

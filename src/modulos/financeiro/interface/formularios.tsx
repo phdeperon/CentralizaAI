@@ -1,9 +1,7 @@
-import { paraCampo } from '../../../compartilhado/dominio/dinheiro.ts';
 import { paraData } from '../../../compartilhado/dominio/datas.ts';
 import { Campo } from '../../../compartilhado/interface/Campo.tsx';
+import { CampoValor } from '../../../compartilhado/interface/CampoValor.tsx';
 import { Dialogo } from '../../../compartilhado/interface/Dialogo.tsx';
-import type { ReactNode } from 'react';
-import type { Resposta } from '../../../compartilhado/interface/acao.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
 import { CampoData } from './CampoData.tsx';
 import { Parcelamento } from './Parcelamento.tsx';
@@ -12,9 +10,6 @@ import { informarSaldo, salvarConta, salvarInvestimento, salvarLancamento } from
 const TIPOS = ['Ações', 'Criptomoedas', 'Fundos', 'Poupança', 'Previdência', 'Renda fixa'];
 const juntar = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort((x, y) => x.localeCompare(y, 'pt-BR'));
 
-const CampoValor = ({ rotulo = 'Valor (R$)', name = 'valor', centavos }: { rotulo?: string; name?: string; centavos?: number }) => (
-  <Campo rotulo={rotulo} name={name} inputMode="decimal" placeholder="0,00" defaultValue={centavos === undefined ? '' : paraCampo(centavos)} />
-);
 const modo = (nome?: string) => nome
   ? { rotulo: 'Editar', nome: `Editar ${nome}`, estilo: 'texto' as const }
   : { estilo: 'principal' as const };
@@ -70,17 +65,6 @@ export function FormularioSaldo({ informado }: { informado: boolean }) {
       <Campo rotulo="Saldo no banco (R$)" name="valor" placeholder="0,00" />
       <CampoData rotulo="Saldo no fim do dia" name="data" max={paraData(new Date())} defaultValue={paraData(new Date())} />
       <p className="nota">Se a conta estiver no negativo, comece com o sinal de menos. Os lançamentos do próprio dia já devem estar nesse saldo.</p>
-    </Dialogo>
-  );
-}
-
-type PropsExcluir = { id: string; nome: string; acao: (d: FormData) => Promise<Resposta>; children?: ReactNode };
-export function Excluir({ id, nome, acao, children }: PropsExcluir) {
-  return (
-    <Dialogo rotulo="Excluir" nome={`Excluir ${nome}`} titulo={`Excluir “${nome}”?`} acao={acao} confirmar="Excluir" estilo="perigo">
-      <input type="hidden" name="id" defaultValue={id} />
-      {children}
-      <p>Esta exclusão não pode ser desfeita.</p>
     </Dialogo>
   );
 }

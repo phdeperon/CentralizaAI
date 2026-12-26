@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { emBrasileiro } from '../../../compartilhado/dominio/datas.ts';
 import { emReais } from '../../../compartilhado/dominio/dinheiro.ts';
 import { Icone } from '../../../compartilhado/interface/Icone.tsx';
+import { Excluir } from '../../../compartilhado/interface/Excluir.tsx';
 import { buscarPorDescricao } from '../dominio/busca.ts';
 import { ordenarPorValor, proximaOrdem, type OrdemDeValor } from '../dominio/ordem.ts';
 import type { Lancamento } from '../dominio/tipos.ts';
 import { excluirLancamento } from './acoes.ts';
-import { Excluir, FormularioLancamento } from './formularios.tsx';
+import { FormularioLancamento } from './formularios.tsx';
 
 const ORDENS = {
   maior: { icone: 'paraBaixo', dica: 'Do maior para o menor', aria: 'descending' },

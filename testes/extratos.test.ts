@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { abrirBanco } from '../src/compartilhado/infraestrutura/banco.ts';
+import { criarAlbum } from '../src/compartilhado/infraestrutura/imagens.ts';
 import { criarFinanceiro } from '../src/modulos/financeiro/aplicacao/casosDeUso.ts';
 import { criarExtratos } from '../src/modulos/financeiro/aplicacao/extratos.ts';
 import { criarRelatorios } from '../src/modulos/financeiro/aplicacao/relatorios.ts';
@@ -16,7 +17,7 @@ const leitura = (lancamentos: object[], extra = {}) => ({ legivel: true, motivo:
 function montar(resposta: unknown, texto = '') {
   const banco = abrirBanco(':memory:');
   let n = 0;
-  const dep = { repositorio: repositorioSqlite(() => banco), hoje: () => '2026-12-25', novoId: () => String(++n) };
+  const dep = { repositorio: repositorioSqlite(() => banco), album: criarAlbum(() => banco), hoje: () => '2026-12-25', novoId: () => String(++n) };
   const f = criarFinanceiro(dep);
   const vistos: unknown[] = [];
   return {
