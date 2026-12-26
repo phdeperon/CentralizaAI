@@ -30,6 +30,11 @@ const migracoes = [
   `CREATE TABLE saldo_da_conta (unico INTEGER PRIMARY KEY CHECK (unico = 1), centavos INTEGER NOT NULL, data TEXT NOT NULL) STRICT;
    CREATE TABLE conferencias (
      id TEXT PRIMARY KEY, arquivo TEXT NOT NULL, de TEXT NOT NULL, ate TEXT NOT NULL, inicial INTEGER NOT NULL, final INTEGER NOT NULL) STRICT;`,
+  `CREATE TABLE imagens (id TEXT PRIMARY KEY, tipo TEXT NOT NULL, dados BLOB NOT NULL) STRICT;
+   CREATE TABLE perfumes (id TEXT PRIMARY KEY, nome TEXT NOT NULL, centavos INTEGER NOT NULL CHECK (centavos >= 0), imagem TEXT) STRICT;
+   CREATE TABLE assinaturas (
+     id TEXT PRIMARY KEY, nome TEXT NOT NULL, centavos INTEGER NOT NULL CHECK (centavos > 0), renovacao TEXT NOT NULL,
+     ciclo TEXT NOT NULL CHECK (ciclo IN ('mensal', 'anual')), imagem TEXT) STRICT;`,
 ];
 
 export function abrirBanco(arquivo: string): Banco {
@@ -40,6 +45,19 @@ export function abrirBanco(arquivo: string): Banco {
     banco.exec(`BEGIN; ${migracoes[v]} PRAGMA user_version = ${v + 1}; COMMIT;`);
   }
   return banco;
+}
+
+/** Ou tudo é gravado, ou nada é. */
+export function emTransacao<T>(banco: Banco, fazer: () => T): T {
+  banco.exec('BEGIN IMMEDIATE');
+  try {
+    const resultado = fazer();
+    banco.exec('COMMIT');
+    return resultado;
+  } catch (erro) {
+    banco.exec('ROLLBACK');
+    throw erro;
+  }
 }
 
 /** Guarda uma cópia por dia e mantém as sete mais recentes. */

@@ -198,6 +198,42 @@ code { padding: 8px 12px; border-radius: 8px; background: var(--fundo); overflow
 .meses > div { display: flex; flex-direction: column; gap: 10px; }
 .meses h3 { font-size: 16px; }
 
+/* Cards com imagem: perfumes e assinaturas */
+.vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 20px; }
+.vitrine > li { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 10px; border: 1.25px solid var(--borda); border-radius: 22px; background: var(--superficie); box-shadow: var(--relevo); }
+.vitrine > .logo { background: var(--ambar); }
+.vitrine .foto { display: grid; grid-template: 100% / 100%; place-items: center; height: 190px; margin-bottom: 6px; overflow: hidden; border: 1px solid var(--borda); border-radius: 14px; background: #fff; color: #65583d; font-size: 15px; }
+.vitrine .foto img { width: 100%; height: 100%; padding: 8px; object-fit: contain; }
+.vitrine .marca-do-servico { width: 84px; height: 84px; border-radius: 20px; font-size: 13px; text-align: center; }
+.vitrine .marca-do-servico img { padding: 0; object-fit: cover; }
+.vitrine h2 { font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
+.vitrine .preco { font: 600 26px/1.1 var(--slab); }
+.vitrine .preco small { font: 400 15px/1 var(--corpo); }
+.vitrine .botoes { margin: auto 0 0 -8px; }
+.vitrine > .logo .botao { color: var(--tinta); }
+.nome-com-imagem { display: flex; flex-direction: column; gap: 12px; }
+.escolha-de-imagem { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: center; }
+.escolha-de-imagem p { font-size: 14px; }
+.escolha-de-imagem .botoes { gap: 0; margin-left: -8px; }
+.escolha-de-imagem .botao { min-height: 36px; }
+.miniatura { display: grid; grid-template: 100% / 100%; place-items: center; width: 104px; height: 104px; overflow: hidden; border: 1px solid var(--contorno); border-radius: 14px; background: #fff; color: #65583d; font-size: 14px; }
+.miniatura img { width: 100%; height: 100%; object-fit: contain; }
+.miniatura[data-buscando] { opacity: .5; }
+.sugestoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sugestoes button { width: 56px; height: 56px; padding: 2px; overflow: hidden; border: 1px solid var(--contorno); border-radius: 10px; background: #fff; cursor: pointer; }
+.sugestoes [aria-pressed='true'] { outline: 3px solid var(--laranja); outline-offset: 1px; }
+.sugestoes button:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
+.sugestoes img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Meu Hub */
+.hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(20px, 2.4vw, 36px); --folga: clamp(24px, 2.5vw, 40px); }
+.hub .quadro { min-height: 340px; }
+.hub .perfumes { background: var(--pessego); }
+.hub .resumo { margin-top: auto; font: 500 16px/1.4 var(--corpo); }
+.fotos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fotos img { width: 100%; aspect-ratio: 3 / 4; padding: 6px; object-fit: contain; border: 1px solid var(--borda); border-radius: 12px; background: #fff; }
+.voltar { display: inline-flex; align-items: center; min-height: 32px; font-weight: 500; }
+
 /* Início: título ao centro, com os avisos como etiquetas inclinadas */
 .abertura { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 26px; }
 .abertura h1 { font-size: clamp(42px, 5.2vw, 76px); text-align: center; animation: revelar .6s ease-out; }
@@ -226,7 +262,7 @@ a.etiqueta:hover { rotate: 0deg; }
 .investimentos { background: var(--ceu); }
 
 /* Efeito 3D: o componente Inclinacao marca o card sob o mouse */
-.quadro, .numeros > div, .contas > li, .revisao > li, .tabela, .vazio, .enviar, .leitura-ia, .avisos, .acesso > div { position: relative; transition: transform .22s ease-out, box-shadow .22s ease-out; }
+.quadro, .numeros > div, .contas > li, .vitrine > li, .revisao > li, .tabela, .vazio, .enviar, .leitura-ia, .avisos, .acesso > div { position: relative; transition: transform .22s ease-out, box-shadow .22s ease-out; }
 /* Um card com parcelas abertas fica reto: inclinado, o conteúdo se deforma. */
 [data-inclinado]:not(:has(details[open])) { z-index: 1; transform: perspective(900px) rotateX(var(--giro-x)) rotateY(var(--giro-y)) scale(1.012); box-shadow: 7px 9px 0 var(--sombra); }
 [data-inclinado]:not(.tabela, :has(details[open]))::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: radial-gradient(circle 260px at 80% 10%, light-dark(rgb(255 255 255 / .4), rgb(255 255 255 / .09)), transparent); pointer-events: none; }
@@ -356,6 +392,7 @@ body:has(.passagem) .moldura:not(.landing) .navbar { position: relative; z-index
   .tabela .botao { padding: 0 6px; font-size: 14px; }
 }
 @media (max-width: 940px) {
+  .abas { flex-wrap: wrap; border-radius: 26px; }
   nav .longo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   nav .curto { display: inline; }
   .nome-do-tema { display: none; }
@@ -389,7 +426,6 @@ body:has(.passagem) .moldura:not(.landing) .navbar { position: relative; z-index
   .lado button { min-width: 44px; padding: 0 10px; justify-content: center; }
   nav { margin: 0; position: fixed; z-index: 1; inset: auto 12px max(10px, env(safe-area-inset-bottom)); border-radius: 26px; }
   nav a { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 54px; padding: 0 2px; border-radius: 21px; font-size: 14px; }
-  .abas { flex-wrap: wrap; border-radius: 26px; }
   .abas a { padding: 0 13px; }
   .cofre, .cofre.ampliado { grid-template-columns: minmax(0, 1fr); }
   .moldura:has(.cofre:not(.ampliado)) #conteudo { padding: 8px 12px calc(84px + env(safe-area-inset-bottom)); }
@@ -415,7 +451,7 @@ body:has(.passagem) .moldura:not(.landing) .navbar { position: relative; z-index
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   /* A inclinação dos cards foi pedida mesmo com as animações do sistema desligadas. */
-  .quadro, .numeros > div, .contas > li, .revisao > li, .tabela, .vazio, .enviar, .leitura-ia, .avisos, .acesso > div { transition: transform .22s ease-out, box-shadow .22s ease-out !important; }
+  .quadro, .numeros > div, .contas > li, .vitrine > li, .revisao > li, .tabela, .vazio, .enviar, .leitura-ia, .avisos, .acesso > div { transition: transform .22s ease-out, box-shadow .22s ease-out !important; }
   /* O mesmo vale para o carregamento entre seções. */
   .folheando i { animation: folhear 1.05s ease-in-out infinite both !important; }
   .folheando i:nth-child(2) { animation-delay: .18s !important; }
