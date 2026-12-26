@@ -38,7 +38,7 @@ export function TelaApresentacao({ tema }: { tema?: Tema }) {
           <h2>O mês inteiro em uma tela</h2>
           <p>Esta é a tela de Início, com dados de exemplo.</p>
           <div className="janela">
-            <Image src={telaClara} alt="Tela de Início com o saldo do mês, as próximas contas, as últimas anotações e o total investido" className="tela clara" sizes="(max-width: 768px) 760px, 1000px" draggable={false} />
+            <Image src={telaClara} alt="Tela de Início com o saldo da conta, as próximas contas, as últimas anotações e o total investido" className="tela clara" sizes="(max-width: 768px) 760px, 1000px" draggable={false} />
             <Image src={telaEscura} alt="" className="tela escura" sizes="(max-width: 768px) 760px, 1000px" draggable={false} />
           </div>
         </section>
@@ -62,7 +62,7 @@ export function TelaApresentacao({ tema }: { tema?: Tema }) {
             </article>
             <article className="quadro ceu">
               <h3>Início</h3>
-              <p>O saldo do mês, as próximas contas, as últimas anotações e o total investido em uma tela só.</p>
+              <p>O saldo da conta, as próximas contas, as últimas anotações e o total investido em uma tela só.</p>
             </article>
           </div>
         </section>

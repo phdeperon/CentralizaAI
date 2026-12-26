@@ -3,13 +3,13 @@
 <p align="center"><strong>Suas anotações e suas finanças em um só lugar.</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-MVP-1f3a93" alt="Status: MVP">
+  <a href="https://github.com/phdeperon/CentralizaAI/releases"><img src="https://img.shields.io/badge/vers%C3%A3o-v1.0-ff6b00" alt="Versão v1.0"></a>
   <img src="https://img.shields.io/badge/TypeScript-17181c?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Next.js-17181c?logo=nextdotjs&logoColor=white" alt="Next.js">
   <img src="https://img.shields.io/badge/SQLite-17181c?logo=sqlite&logoColor=white" alt="SQLite">
 </p>
 
-<p align="center"><img src="docs/inicio.jpg" alt="Tela inicial com saldo do mês, próximas contas, últimas anotações e total investido, com dados de exemplo" width="800"></p>
+<p align="center"><img src="docs/inicio.jpg" alt="Tela inicial com saldo da conta, próximas contas, últimas anotações e total investido, com dados de exemplo" width="800"></p>
 
 ## Sobre
 
@@ -17,11 +17,46 @@ O CentralizaAI é um aplicativo de uso individual que reúne a vida financeira e
 
 ## O que ele reúne
 
-- **Início:** um resumo do mês, das próximas contas, das anotações recentes e dos investimentos.
-- **Meu Financeiro:** contas a pagar, entradas, saídas e investimentos, com leitura de extratos em PDF por IA e relatórios mensais.
-- **Meu Segundo Cérebro:** anotações em Markdown, ligadas entre si, em uma folha com cara de caderno.
+### Início
+
+Saldo da conta, resultado do mês, próximas contas, anotações recentes e total investido em uma tela só.
+
+### Meu Financeiro
+
+- **Lançamentos:** entradas e saídas com busca, ordenação por valor, atalhos de período e calendário próprio.
+- **Saldo da conta:** parte do valor informado e acompanha as entradas e saídas dos dias seguintes.
+- **Contas a pagar:** vencimentos e parcelamento em até 12x, com as parcelas agrupadas.
+- **Investimentos:** quantia investida e valor atual.
+- **Extratos em PDF:** leitura por IA, revisão antes de salvar e conferência com os saldos do banco.
+- **Relatórios:** gastos por categoria e comparação entre meses.
+
+### Meu Segundo Cérebro
+
+Anotações em Markdown, organizadas em pastas e tags, ligadas entre si e exibidas em um mapa. A folha tem cara de caderno, com escolha de fonte e tamanho.
 
 ## Como a IA participa
 
-- A IA lê o extrato e sugere os lançamentos. Nada é salvo sem revisão e confirmação.
+- O Gemini lê o extrato e sugere os lançamentos. Nada é salvo sem revisão e confirmação.
 - Nos relatórios, o sistema faz as contas e a IA só explica os números.
+
+## Privacidade
+
+- Finanças e anotações ficam no computador, fora do repositório.
+- O extrato só é enviado à IA depois de uma autorização explícita.
+- A explicação do relatório, feita só a pedido, usa os totais por mês e por categoria, sem as descrições dos lançamentos.
+- A chave da API fica no servidor local e nunca chega ao navegador.
+
+## Arquitetura
+
+O código é dividido em módulos (`financeiro`, `cerebro`, `inicio` e `apresentacao`). Os que têm regras próprias seguem a Clean Architecture, com as dependências sempre apontando para o domínio:
+
+```text
+interface e infraestrutura → aplicacao → dominio
+```
+
+Um teste automatizado verifica essas fronteiras.
+
+## Branches
+
+- **`main`:** versões publicadas.
+- **`dev`:** desenvolvimento do dia a dia.
