@@ -1,3 +1,9 @@
+/* Tailwind só para os componentes de src/components. Sem o "preflight", que zeraria os estilos do site. */
+@layer theme, utilities;
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities) source(none);
+@source '../components';
+
 /* Cada cor traz o par claro e escuro. Sem escolha, vale o tema do sistema. */
 :root {
   color-scheme: light dark;

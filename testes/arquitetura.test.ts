@@ -25,6 +25,7 @@ export function violacoes(arquivo: string, codigo: string): string[] {
   const erros: string[] = [];
   for (const [, alvo] of codigo.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
     const erro = (motivo: string) => erros.push(`${path.relative(raiz, arquivo)} -> ${alvo}: ${motivo}`);
+    if (alvo.startsWith('@/') && !alvo.startsWith('@/components/')) erro('o atalho @/ só serve para src/components');
     if (!alvo.startsWith('.')) {
       if (['dominio', 'aplicacao'].includes(de.camada)) erro('regras não dependem de bibliotecas');
       continue;
@@ -56,5 +57,6 @@ test('a verificação acusa violações', () => {
   assert.equal(violacoes(f('modulos/financeiro/dominio/x.ts'), "import a from '../infraestrutura/y.ts'").length, 1);
   assert.equal(violacoes(f('modulos/financeiro/aplicacao/x.ts'), "import fs from 'node:fs'").length, 1);
   assert.equal(violacoes(f('modulos/inicio/interface/x.tsx'), "import a from '../../cerebro/composicao.ts'").length, 1);
+  assert.equal(violacoes(f('modulos/inicio/interface/x.tsx'), "import a from '@/modulos/cerebro/composicao.ts'").length, 1);
   assert.equal(violacoes(f('app/page.tsx'), "import a from '../modulos/cerebro/dominio/x.ts'").length, 1);
 });

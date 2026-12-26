@@ -1,8 +1,12 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { BotaoDeTema } from '../../../compartilhado/interface/BotaoDeTema.tsx';
 import { Icone } from '../../../compartilhado/interface/Icone.tsx';
 import type { Tema } from '../../../compartilhado/interface/tema.ts';
 import { Caderno, Carteira, Mascote, Panorama } from './Desenhos.tsx';
+import telaClara from './inicio-claro.jpg';
+import telaEscura from './inicio-escuro.jpg';
 import './apresentacao.css';
 
 /** Sem sessão aberta, o Início pede a senha antes de abrir. */
@@ -29,6 +33,13 @@ export function TelaApresentacao({ tema }: { tema?: Tema }) {
             <span className="etiqueta direita">Anotações em Markdown</span>
             <Mascote />
           </div>
+        </section>
+
+        <section className="demonstracao">
+          <ContainerScroll titleComponent={<><h2>O mês inteiro em uma tela</h2><p>Esta é a tela de Início, com dados de exemplo.</p></>}>
+            <Image src={telaClara} alt="Tela de Início com o saldo do mês, as próximas contas, as últimas anotações e o total investido" className="tela clara" sizes="(max-width: 768px) 760px, 1000px" draggable={false} />
+            <Image src={telaEscura} alt="" className="tela escura" sizes="(max-width: 768px) 760px, 1000px" draggable={false} />
+          </ContainerScroll>
         </section>
 
         <section id="reune" className="faixa">
