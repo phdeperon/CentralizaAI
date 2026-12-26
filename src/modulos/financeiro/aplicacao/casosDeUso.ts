@@ -5,6 +5,8 @@ import { resumir, resumirInvestimentos, situacao, somar, venceLogo } from '../do
 import type { Filtro } from '../dominio/tipos.ts';
 import type { Colecao, Dependencias } from './contratos.ts';
 
+const CATEGORIAS = ['Alimentação', 'Casa', 'Educação', 'Lazer', 'Mercado', 'Outros', 'Saúde', 'Trabalho', 'Transporte'];
+
 function texto(valor: string, nome: string): string {
   const limpo = valor.trim();
   if (!limpo) throw new ErroDeValidacao(`Preencha o campo ${nome}.`);
@@ -71,6 +73,7 @@ export function criarFinanceiro({ repositorio, hoje, novoId }: Dependencias) {
       return { itens, ...resumir(itens) };
     },
     categorias: () => lancamentos.categorias(),
+    sugestoesDeCategoria: () => [...new Set([...CATEGORIAS, ...lancamentos.categorias()])].sort((a, b) => a.localeCompare(b, 'pt-BR')),
 
     salvarInvestimento(d: DadosDeInvestimento) {
       investimentos.gravar({

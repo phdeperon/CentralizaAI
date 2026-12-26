@@ -1,6 +1,8 @@
 'use server';
 import { campo, executar } from '../../../compartilhado/interface/acao.ts';
-import { financeiro } from '../composicao.ts';
+import { ErroDeValidacao } from '../../../compartilhado/dominio/erros.ts';
+import type { Confirmacao } from '../aplicacao/extratos.ts';
+import { extratos, financeiro, relatorios } from '../composicao.ts';
 
 const id = (d: FormData) => campo(d, 'id') || undefined;
 
@@ -32,4 +34,27 @@ export async function salvarInvestimento(d: FormData) {
 }
 export async function excluirInvestimento(d: FormData) {
   return executar(() => financeiro.excluirInvestimento(campo(d, 'id')));
+}
+
+export async function importarExtrato(d: FormData) {
+  return executar(async () => {
+    const pdf = d.get('pdf');
+    if (campo(d, 'autorizo') !== 'sim') throw new ErroDeValidacao('Autorize o envio antes de continuar.');
+    if (!(pdf instanceof File)) throw new ErroDeValidacao('Escolha um arquivo PDF.');
+    await extratos.importar(pdf.name, new Uint8Array(await pdf.arrayBuffer()));
+  });
+}
+export async function confirmarPropostas(itens: Confirmacao[]) {
+  return executar(() => extratos.confirmar(itens.map((i) => ({
+    id: String(i.id), tipo: String(i.tipo), descricao: String(i.descricao), valor: String(i.valor), data: String(i.data), categoria: String(i.categoria),
+  }))));
+}
+export async function descartarProposta(d: FormData) {
+  return executar(() => extratos.descartarProposta(campo(d, 'id')));
+}
+export async function descartarExtrato(d: FormData) {
+  return executar(() => extratos.descartar(campo(d, 'id')));
+}
+export async function explicarRelatorio(mes: string) {
+  return executar<{ texto?: string }>(async () => ({ texto: await relatorios.explicar(String(mes)) }));
 }

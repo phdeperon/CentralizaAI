@@ -11,3 +11,7 @@ npm-debug.log*
 
 # Especificação pessoal, mantida só neste computador
 prompt-app-anotacoes.txt
+
+# Chave da API
+chave-gemini*
+gemini-chave*

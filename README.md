@@ -18,10 +18,10 @@ O CentralizaAI é um aplicativo de uso individual que reúne a vida financeira e
 ## O que ele reúne
 
 - **Início:** um resumo do mês, das próximas contas, das anotações recentes e dos investimentos.
-- **Meu Financeiro:** contas a pagar, entradas, saídas e investimentos.
+- **Meu Financeiro:** contas a pagar, entradas, saídas e investimentos, com leitura de extratos em PDF por IA e relatórios mensais.
 - **Meu Segundo Cérebro:** anotações em Markdown, ligadas entre si, em uma folha com cara de caderno.
 
-## Próximos passos
+## Como a IA participa
 
-- Importar extratos bancários em PDF com ajuda de IA, sempre com revisão antes de salvar.
-- Gerar relatórios em que o sistema calcula e a IA explica os números.
+- A IA lê o extrato e sugere os lançamentos. Nada é salvo sem revisão e confirmação.
+- Nos relatórios, o sistema faz as contas e a IA só explica os números.

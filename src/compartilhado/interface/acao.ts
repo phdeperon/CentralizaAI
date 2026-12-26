@@ -5,10 +5,10 @@ import { exigirSessao } from '../infraestrutura/sessao.ts';
 export type Resposta = { erro?: string; ir?: string };
 
 /** Confere a sessão, executa e transforma erros de validação em mensagem para a tela. */
-export async function executar<T extends object = Resposta>(fazer: () => T | void): Promise<T & Resposta> {
+export async function executar<T extends object = Resposta>(fazer: () => T | void | Promise<T | void>): Promise<T & Resposta> {
   await exigirSessao();
   try {
-    const resposta = fazer() ?? {};
+    const resposta = (await fazer()) ?? {};
     revalidatePath('/', 'layout');
     return resposta as T & Resposta;
   } catch (erro) {

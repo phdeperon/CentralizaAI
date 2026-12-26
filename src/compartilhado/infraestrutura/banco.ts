@@ -20,6 +20,10 @@ const migracoes = [
    CREATE TABLE investimentos (
      id TEXT PRIMARY KEY, nome TEXT NOT NULL, tipo TEXT NOT NULL, investido INTEGER NOT NULL CHECK (investido > 0),
      atual INTEGER NOT NULL CHECK (atual >= 0), data TEXT NOT NULL) STRICT;`,
+  `CREATE TABLE extratos (id TEXT PRIMARY KEY, arquivo TEXT NOT NULL, avisos TEXT NOT NULL, criado_em TEXT NOT NULL) STRICT;
+   CREATE TABLE propostas (
+     id TEXT PRIMARY KEY, extrato TEXT NOT NULL REFERENCES extratos (id), tipo TEXT NOT NULL, descricao TEXT NOT NULL,
+     centavos INTEGER, data TEXT NOT NULL, categoria TEXT NOT NULL) STRICT;`,
 ];
 
 export function abrirBanco(arquivo: string): Banco {

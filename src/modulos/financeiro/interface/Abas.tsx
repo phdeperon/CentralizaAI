@@ -1,10 +1,16 @@
 import Link from 'next/link';
 
-export function Abas({ atual }: { atual: 'lancamentos' | 'contas' }) {
+const ABAS = {
+  lancamentos: ['/financeiro', 'Lançamentos'],
+  contas: ['/financeiro/contas', 'Contas a pagar'],
+  importar: ['/financeiro/importar', 'Importar extrato'],
+  relatorios: ['/financeiro/relatorios', 'Relatórios'],
+} as const;
+
+export function Abas({ atual }: { atual: keyof typeof ABAS }) {
   return (
     <div className="abas">
-      <Link href="/financeiro" aria-current={atual === 'lancamentos' ? 'page' : undefined}>Lançamentos</Link>
-      <Link href="/financeiro/contas" aria-current={atual === 'contas' ? 'page' : undefined}>Contas a pagar</Link>
+      {Object.entries(ABAS).map(([id, [href, nome]]) => <Link key={id} href={href} aria-current={id === atual ? 'page' : undefined}>{nome}</Link>)}
     </div>
   );
 }

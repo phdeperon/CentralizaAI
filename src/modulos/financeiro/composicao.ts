@@ -2,10 +2,19 @@ import { randomUUID } from 'node:crypto';
 import { paraData } from '../../compartilhado/dominio/datas.ts';
 import { banco } from '../../compartilhado/infraestrutura/banco.ts';
 import { criarFinanceiro } from './aplicacao/casosDeUso.ts';
+import { criarExtratos } from './aplicacao/extratos.ts';
+import { criarRelatorios } from './aplicacao/relatorios.ts';
+import { criarGemini, lerChave, arquivoDaChave } from './infraestrutura/gemini.ts';
 import { repositorioSqlite } from './infraestrutura/repositorioSqlite.ts';
 
-export const financeiro = criarFinanceiro({
-  repositorio: repositorioSqlite(banco),
-  hoje: () => paraData(new Date()),
-  novoId: randomUUID,
+const dependencias = { repositorio: repositorioSqlite(banco), hoje: () => paraData(new Date()), novoId: randomUUID };
+const gemini = criarGemini();
+
+export const financeiro = criarFinanceiro(dependencias);
+export const extratos = criarExtratos({
+  ...dependencias, leitor: gemini,
+  categorias: () => financeiro.sugestoesDeCategoria(),
+  salvarLancamento: (d) => financeiro.salvarLancamento(d),
 });
+export const relatorios = criarRelatorios({ ...dependencias, escritor: gemini });
+export const ia = { configurada: () => lerChave() !== undefined, arquivoDaChave };

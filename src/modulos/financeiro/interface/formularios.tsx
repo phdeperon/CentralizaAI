@@ -6,7 +6,6 @@ import type { Resposta } from '../../../compartilhado/interface/acao.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
 import { salvarConta, salvarInvestimento, salvarLancamento } from './acoes.ts';
 
-const CATEGORIAS = ['Alimentação', 'Casa', 'Educação', 'Lazer', 'Mercado', 'Saúde', 'Trabalho', 'Transporte'];
 const TIPOS = ['Ações', 'Criptomoedas', 'Fundos', 'Poupança', 'Previdência', 'Renda fixa'];
 const juntar = (a: string[], b: string[]) => [...new Set([...a, ...b])].sort((x, y) => x.localeCompare(y, 'pt-BR'));
 
@@ -24,7 +23,7 @@ export function FormularioConta({ conta, categorias }: { conta?: Conta; categori
       <Campo rotulo="Descrição" name="descricao" defaultValue={conta?.descricao} />
       <CampoValor centavos={conta?.centavos} />
       <Campo rotulo="Vencimento" name="vencimento" type="date" defaultValue={conta?.vencimento} />
-      <Campo rotulo="Categoria" name="categoria" sugestoes={juntar(CATEGORIAS, categorias)} defaultValue={conta?.categoria} />
+      <Campo rotulo="Categoria" name="categoria" sugestoes={categorias} defaultValue={conta?.categoria} />
     </Dialogo>
   );
 }
@@ -40,7 +39,7 @@ export function FormularioLancamento({ lancamento, categorias }: { lancamento?: 
       <Campo rotulo="Descrição" name="descricao" defaultValue={lancamento?.descricao} />
       <CampoValor centavos={lancamento?.centavos} />
       <Campo rotulo="Data" name="data" type="date" defaultValue={lancamento?.data ?? paraData(new Date())} />
-      <Campo rotulo="Categoria" name="categoria" sugestoes={juntar(CATEGORIAS, categorias)} defaultValue={lancamento?.categoria} />
+      <Campo rotulo="Categoria" name="categoria" sugestoes={categorias} defaultValue={lancamento?.categoria} />
     </Dialogo>
   );
 }

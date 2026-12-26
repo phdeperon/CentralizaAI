@@ -1,5 +1,6 @@
 import type { Banco } from '../../../compartilhado/infraestrutura/banco.ts';
 import type { RepositorioFinanceiro } from '../aplicacao/contratos.ts';
+import type { Extrato, Proposta } from '../dominio/extrato.ts';
 import type { Conta, Investimento, Lancamento } from '../dominio/tipos.ts';
 
 const CONTA = 'id, descricao, centavos, vencimento, categoria, paga_em AS pagaEm';
@@ -8,6 +9,18 @@ export function repositorioSqlite(banco: () => Banco): RepositorioFinanceiro {
   const um = <T>(sql: string, id: string) => banco().prepare(sql).get(id) as T | undefined;
   const todos = <T>(sql: string, ...valores: string[]) => banco().prepare(sql).all(...valores) as T[];
   const excluir = (tabela: string) => (id: string) => { banco().prepare(`DELETE FROM ${tabela} WHERE id = ?`).run(id); };
+
+  function transacao<T>(fazer: () => T): T {
+    banco().exec('BEGIN IMMEDIATE');
+    try {
+      const resultado = fazer();
+      banco().exec('COMMIT');
+      return resultado;
+    } catch (erro) {
+      banco().exec('ROLLBACK');
+      throw erro;
+    }
+  }
 
   return {
     contas: {
@@ -49,5 +62,23 @@ export function repositorioSqlite(banco: () => Banco): RepositorioFinanceiro {
       excluir: excluir('investimentos'),
       listar: () => todos<Investimento>('SELECT * FROM investimentos ORDER BY atual DESC, nome'),
     },
+    extratos: {
+      gravar(e, propostas) {
+        transacao(() => {
+          banco().prepare('INSERT INTO extratos VALUES (?, ?, ?, ?)').run(e.id, e.arquivo, JSON.stringify(e.avisos), e.criadoEm);
+          const inserir = banco().prepare('INSERT INTO propostas VALUES (?, ?, ?, ?, ?, ?, ?)');
+          for (const p of propostas) inserir.run(p.id, p.extrato, p.tipo, p.descricao, p.centavos, p.data, p.categoria);
+        });
+      },
+      listar: () => todos<Omit<Extrato, 'avisos'> & { avisos: string }>('SELECT id, arquivo, avisos, criado_em AS criadoEm FROM extratos ORDER BY rowid')
+        .map((e) => ({ ...e, avisos: JSON.parse(e.avisos) as string[], propostas: todos<Proposta>('SELECT * FROM propostas WHERE extrato = ? ORDER BY rowid', e.id) })),
+      proposta: (id) => um<Proposta>('SELECT * FROM propostas WHERE id = ?', id),
+      excluirProposta: excluir('propostas'),
+      excluir(id) {
+        banco().prepare('DELETE FROM propostas WHERE extrato = ?').run(id);
+        banco().prepare('DELETE FROM extratos WHERE id = ?').run(id);
+      },
+    },
+    transacao,
   };
 }
