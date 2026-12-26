@@ -1,0 +1,13 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.claude/
+*.db
+*.db-shm
+*.db-wal
+npm-debug.log*
+
+# Especificação pessoal, mantida só neste computador
+prompt-app-anotacoes.txt
