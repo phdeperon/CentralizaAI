@@ -46,7 +46,7 @@ export function TelaLancamentos({ de, ate, categoria, tipo }: Parametros) {
       {itens.length === 0 ? (
         <div className="vazio"><h2>Nenhum lançamento neste período</h2><p>Registre uma entrada ou saída, ou escolha outras datas.</p></div>
       ) : (
-        <table className="tabela">
+        <table className="tabela" data-parada>
           <thead><tr><th>Descrição</th><th>Data</th><th>Categoria</th><th className="n">Valor</th><th><span className="oculto">Ações</span></th></tr></thead>
           <tbody>{itens.map((l) => (
             <tr key={l.id}>

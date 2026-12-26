@@ -1,9 +1,9 @@
 'use client';
 import { useEffect } from 'react';
 
-const CARDS = '.quadro, .numeros > div, .contas > li, .revisao > li, .tabela, .vazio, .enviar, .leitura-ia, .avisos, .acesso > div';
+const CARDS = '.quadro, .numeros > div, .contas > li, .revisao > li, .tabela:not([data-parada]), .vazio, .enviar, .leitura-ia, .avisos, .acesso > div';
 
-/** Inclina em 3D o card sob o mouse. Um único ouvinte atende a todos os cards, de qualquer tela.
+/** Inclina em 3D o card sob o mouse, menos as tabelas com `data-parada`. Um único ouvinte atende a todos os cards, de qualquer tela.
  * Funciona também com as animações do sistema desligadas, a pedido do dono do app. */
 export function Inclinacao() {
   useEffect(() => {
