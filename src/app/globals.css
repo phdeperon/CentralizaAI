@@ -324,6 +324,7 @@ body:has(.passagem) .moldura:not(.landing) .navbar { position: relative; z-index
 .zoom .botao { min-width: 44px; padding: 0 12px; background: var(--noite-viva); }
 .grafo-vazio { margin: auto; max-width: 46ch; padding: 32px; text-align: center; }
 
+.painel { scroll-padding: 72px 0 56px; }
 .painel > .papel { flex: 1 0 auto; color-scheme: light; color: var(--caneta-azul); --lado: max(clamp(18px, 4%, 52px), calc((100% - 1100px) / 2)); cursor: text; background: linear-gradient(transparent calc(var(--altura) - 1px), var(--pauta-azul) calc(var(--altura) - 1px)) 0 var(--desloca) / 100% var(--altura) var(--folha-branca); }
 .papel textarea, .papel article, .papel .copia {
   display: block; width: 100%; margin: 0; padding: var(--altura) var(--lado); border: 0; border-radius: 0; resize: none; overflow: hidden; background: none;

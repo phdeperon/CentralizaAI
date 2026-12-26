@@ -78,19 +78,22 @@ export function Editor({ caminho, titulo, texto: inicial, versao, destinos, pape
   }, [papel]);
 
   useLayoutEffect(() => {
-    const ajustar = () => {
+    const ajustar = (escrevendo = false) => {
       const a = area.current;
       if (!a) return;
       const painel = a.closest('.painel')!;
       const rolagem = painel.scrollTop;
       a.style.height = 'auto';
       a.style.height = `${a.scrollHeight}px`;
-      painel.scrollTop = rolagem;
+      // Quem escreve no fim do texto precisa continuar vendo a linha em que está.
+      const noFim = escrevendo && document.activeElement === a && !a.value.slice(a.selectionEnd).trim();
+      painel.scrollTop = noFim ? painel.scrollHeight : rolagem;
     };
-    ajustar();
-    document.fonts.ready.then(ajustar);
-    addEventListener('resize', ajustar);
-    return () => removeEventListener('resize', ajustar);
+    const reajustar = () => ajustar();
+    ajustar(m.current.texto !== m.current.salvo);
+    document.fonts.ready.then(reajustar);
+    addEventListener('resize', reajustar);
+    return () => removeEventListener('resize', reajustar);
   }, [texto, papel, lendo, ampliado]);
 
   const mudarPapel = (novo: Partial<Papel>) => { papelMudou.current = true; setPapel((p) => ({ ...p, ...novo })); };
