@@ -2,6 +2,7 @@ const TRACOS = {
   inicio: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6',
   financeiro: 'M18 7V4H5.5a2 2 0 0 0 0 4H20v12H5.5a2 2 0 0 1-2-2V6M20 12h-4.5a2 2 0 0 0 0 4H20',
   cerebro: 'M7 3h12v18H7zM4 7h5M4 12h5M4 17h5M12.5 8H16M12.5 12H16',
+  hub: 'M4 4h7v7H4zM13.5 4h7v7h-7zM4 13.5h7v7H4zM13.5 13.5h7v7h-7z',
   sair: 'M14 4H5v16h9M10 12h10M16.5 8.5 20 12l-3.5 3.5',
   ampliar: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',
   reduzir: 'M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7',

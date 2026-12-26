@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 
-const CARDS = '.quadro, .numeros > div, .contas > li, .revisao > li, .tabela:not([data-parada]), .vazio, .enviar, .leitura-ia, .avisos, .acesso > div';
+const CARDS = '.quadro, .numeros > div, .contas > li, .vitrine > li, .revisao > li, .tabela:not([data-parada]), .vazio, .enviar, .leitura-ia, .avisos, .acesso > div';
 
 /** Anima em 3D o card sob o mouse, menos as tabelas com `data-parada`. O card vai até uma posição fixa e fica nela, sem seguir o mouse.
  * Funciona também com as animações do sistema desligadas, a pedido do dono do app. */
