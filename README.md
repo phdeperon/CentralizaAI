@@ -26,14 +26,16 @@ Saldo da conta, resultado do mês, próximas contas, anotações recentes e tota
 
 - **Lançamentos:** entradas e saídas com busca, ordenação por valor, atalhos de período e calendário próprio.
 - **Saldo da conta:** parte do valor informado e acompanha as entradas e saídas dos dias seguintes.
-- **Contas a pagar:** vencimentos e parcelamento em até 12x, com as parcelas agrupadas.
+- **Contas a pagar:** vencimentos, parcelamento em até 12x e o total a pagar em cada mês ou período.
+- **Minhas assinaturas:** preço, próxima renovação e custo por mês, com o logo encontrado pelo nome.
 - **Investimentos:** quantia investida e valor atual.
 - **Extratos em PDF:** leitura por IA, revisão antes de salvar e conferência com os saldos do banco.
 - **Relatórios:** gastos por categoria e comparação entre meses.
 
-### Meu Segundo Cérebro
+### Meu Hub
 
-Anotações em Markdown, organizadas em pastas e tags, ligadas entre si e exibidas em um mapa. A folha tem cara de caderno, com escolha de fonte e tamanho.
+- **Anotações:** em Markdown, organizadas em pastas e tags, ligadas entre si e exibidas em um mapa. A folha tem cara de caderno, com escolha de fonte e tamanho.
+- **Meus Perfumes:** a coleção com foto e preço. A foto é encontrada pelo nome ou enviada do computador.
 
 ## Como a IA participa
 
@@ -45,6 +47,7 @@ Anotações em Markdown, organizadas em pastas e tags, ligadas entre si e exibid
 - As finanças e as anotações (`Minhas Anotações`) ficam em pastas do próprio usuário, fora do repositório e do instalador.
 - O extrato só é enviado à IA depois de uma autorização explícita.
 - A explicação do relatório, feita só a pedido, usa os totais por mês e por categoria, sem as descrições dos lançamentos.
+- A busca de fotos e logos envia só o nome digitado: perfumes à Época Cosméticos e ao Open Beauty Facts, assinaturas à App Store.
 - A chave da API fica no servidor local e nunca chega ao navegador.
 
 ## Programa para Windows
@@ -53,7 +56,7 @@ O CentralizaAI também é distribuído como um instalador `.exe`, com janela pr�
 
 ## Arquitetura
 
-O código é dividido em módulos (`financeiro`, `cerebro`, `inicio` e `apresentacao`). Os que têm regras próprias seguem a Clean Architecture, com as dependências sempre apontando para o domínio:
+O código é dividido em módulos (`financeiro`, `cerebro`, `perfumes`, `hub`, `inicio` e `apresentacao`). Os que têm regras próprias seguem a Clean Architecture, com as dependências sempre apontando para o domínio:
 
 ```text
 interface e infraestrutura → aplicacao → dominio

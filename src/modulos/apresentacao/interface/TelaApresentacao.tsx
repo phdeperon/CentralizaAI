@@ -52,13 +52,14 @@ export function TelaApresentacao({ tema }: { tema?: Tema }) {
               <ul>
                 <li><strong>Lançamentos</strong> Entradas e saídas, com filtro por data, categoria e tipo.</li>
                 <li><strong>Contas a pagar</strong> Vencimentos, atrasos e compras parceladas.</li>
+                <li><strong>Minhas assinaturas</strong> Preço, próxima renovação e o custo por mês.</li>
                 <li><strong>Investimentos</strong> Quanto você aplicou e quanto vale hoje.</li>
                 <li><strong>Relatórios</strong> A comparação entre os meses, por categoria.</li>
               </ul>
             </article>
             <article className="quadro ambar">
-              <h3>Meu Segundo Cérebro</h3>
-              <p>Pastas, etiquetas e ligações entre anotações, em uma folha de caderno que abre em tela cheia. Um grafo mostra o que se conecta.</p>
+              <h3>Meu Hub</h3>
+              <p>As anotações ficam em uma folha de caderno, com pastas, etiquetas e um grafo do que se conecta. Os perfumes ficam em uma coleção com foto e preço.</p>
             </article>
             <article className="quadro ceu">
               <h3>Início</h3>
