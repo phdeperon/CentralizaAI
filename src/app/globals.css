@@ -1,9 +1,3 @@
-/* Tailwind só para os componentes de src/components. Sem o "preflight", que zeraria os estilos do site. */
-@layer theme, utilities;
-@import 'tailwindcss/theme' layer(theme);
-@import 'tailwindcss/utilities' layer(utilities) source(none);
-@source '../components';
-
 /* Cada cor traz o par claro e escuro. Sem escolha, vale o tema do sistema. */
 :root {
   color-scheme: light dark;
@@ -218,10 +212,11 @@ a.etiqueta:hover { rotate: 0deg; }
 .anotacoes li, .anotacoes p { font: 20px/36px var(--manuscrita), cursive; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .investimentos { background: var(--ceu); }
 
-/* Efeito 3D: o componente Inclinacao mede o mouse e marca o card */
+/* Efeito 3D: o componente Inclinacao marca o card sob o mouse */
 .quadro, .numeros > div, .contas > li, .revisao > li, .tabela, .vazio, .enviar, .leitura-ia, .avisos, .acesso > div { position: relative; transition: transform .22s ease-out, box-shadow .22s ease-out; }
-[data-inclinado] { z-index: 1; transform: perspective(900px) rotateX(var(--giro-x)) rotateY(var(--giro-y)) scale(1.012); box-shadow: 7px 9px 0 var(--sombra); transition-duration: .09s, .22s; }
-[data-inclinado]:not(.tabela)::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: radial-gradient(circle 260px at var(--luz), light-dark(rgb(255 255 255 / .4), rgb(255 255 255 / .09)), transparent); pointer-events: none; }
+/* Um card com parcelas abertas fica reto: inclinado, o conteúdo se deforma. */
+[data-inclinado]:not(:has(details[open])) { z-index: 1; transform: perspective(900px) rotateX(var(--giro-x)) rotateY(var(--giro-y)) scale(1.012); box-shadow: 7px 9px 0 var(--sombra); }
+[data-inclinado]:not(.tabela, :has(details[open]))::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: radial-gradient(circle 260px at 80% 10%, light-dark(rgb(255 255 255 / .4), rgb(255 255 255 / .09)), transparent); pointer-events: none; }
 
 /* Passagem entre seções: um caderno folheando sobre o mesmo fundo de nuvens. A navbar do app continua à vista. */
 .passagem { position: fixed; z-index: 30; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: linear-gradient(light-dark(transparent, rgb(28 23 17 / .84)) 0 0), url('./nuvens.svg') top center / max(1200px, 100%) auto no-repeat var(--fundo); animation: aparecer .18s ease-out; }
@@ -400,7 +395,6 @@ body:has(.passagem) .moldura:not(.landing) .navbar { position: relative; z-index
   *, *::before, *::after { animation: none !important; transition: none !important; }
   /* A inclinação dos cards foi pedida mesmo com as animações do sistema desligadas. */
   .quadro, .numeros > div, .contas > li, .revisao > li, .tabela, .vazio, .enviar, .leitura-ia, .avisos, .acesso > div { transition: transform .22s ease-out, box-shadow .22s ease-out !important; }
-  [data-inclinado] { transition-duration: .09s, .22s !important; }
   /* O mesmo vale para o carregamento entre seções. */
   .folheando i { animation: folhear 1.05s ease-in-out infinite both !important; }
   .folheando i:nth-child(2) { animation-delay: .18s !important; }

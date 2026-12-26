@@ -47,12 +47,12 @@
 .direita { right: 20%; }
 .cena .direita { rotate: -6deg; }
 
-/* A cena que se endireita com a rolagem. As duas capturas acompanham o tema. */
-/* O componente traz folgas grandes em cima e embaixo; aqui elas encolhem. */
-.demonstracao { margin: -40px 0 -130px; overflow-x: clip; }
+/* As duas capturas acompanham o tema. */
+.demonstracao { padding: clamp(64px, 9vw, 128px) var(--margem) 0; text-align: center; }
+.janela { max-width: 1024px; margin: 0 auto; padding: 14px; border: 2px solid var(--borda); border-radius: 30px; background: var(--laranja); box-shadow: 6px 9px 0 var(--sombra); }
 .demonstracao h2 { font: 500 clamp(38px, 4.6vw, 72px)/1.03 var(--slab); letter-spacing: -.02em; text-wrap: balance; }
-.demonstracao p { margin: 14px 0 84px; font-size: 18px; color: var(--cinza); }
-.tela { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.demonstracao p { margin: 14px 0 36px; font-size: 18px; color: var(--cinza); }
+.tela { display: block; width: 100%; height: auto; border-radius: 16px; object-fit: cover; object-position: left top; }
 .tela.escura, :root[data-tema='escuro'] .tela.clara { display: none; }
 :root[data-tema='escuro'] .tela.escura { display: block; }
 @media (prefers-color-scheme: dark) {
@@ -87,7 +87,6 @@
 .fecho { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; padding: clamp(80px, 11vw, 160px) 20px calc(20vw + 24px); overflow: hidden; text-align: center; }
 .fecho .botao { z-index: 1; }
 
-@media (prefers-reduced-motion: no-preference) { html:has(.landing) { scroll-behavior: smooth; } }
 @media (max-width: 940px) {
   .landing nav { display: none; }
   .reunidos, .ajuda { grid-template-columns: minmax(0, 1fr); }
@@ -104,4 +103,4 @@
 }
 /* O botão da chamada já aparece logo abaixo. */
 @media (max-width: 480px) { .landing .lado .botao { display: none; } }
-@media (max-width: 768px) { .demonstracao { margin: 0 0 -90px; } .demonstracao p { margin: 12px 12px 40px; } }
+@media (max-width: 760px) { .janela { padding: 8px; } .tela { height: 440px; } }

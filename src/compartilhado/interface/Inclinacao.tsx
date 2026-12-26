@@ -3,49 +3,48 @@ import { useEffect } from 'react';
 
 const CARDS = '.quadro, .numeros > div, .contas > li, .revisao > li, .tabela:not([data-parada]), .vazio, .enviar, .leitura-ia, .avisos, .acesso > div';
 
-/** Inclina em 3D o card sob o mouse, menos as tabelas com `data-parada`. Um único ouvinte atende a todos os cards, de qualquer tela.
+/** Anima em 3D o card sob o mouse, menos as tabelas com `data-parada`. O card vai até uma posição fixa e fica nela, sem seguir o mouse.
  * Funciona também com as animações do sistema desligadas, a pedido do dono do app. */
 export function Inclinacao() {
   useEffect(() => {
     let card: HTMLElement | null = null;
-    let area = new DOMRect();
-    let quadro = 0;
+    let rolouEm = -Infinity;
+    let ultimo = { x: -1, y: -1 };
 
     const soltar = () => {
-      cancelAnimationFrame(quadro);
       card?.removeAttribute('data-inclinado');
       card = null;
     };
+    const rolar = () => {
+      rolouEm = performance.now();
+      soltar();
+    };
     const mover = (e: PointerEvent) => {
+      // Ao rolar, o navegador avisa que o card sob o mouse mudou, mesmo com o mouse parado. Só o movimento real anima.
+      const parado = e.clientX === ultimo.x && e.clientY === ultimo.y;
+      ultimo = { x: e.clientX, y: e.clientY };
+      if (parado || performance.now() - rolouEm < 150) return;
       const alvo = e.target instanceof Element ? e.target : null;
       const novo = e.pointerType === 'mouse' && !alvo?.closest('dialog') ? alvo?.closest<HTMLElement>(CARDS) ?? null : null;
       // Quem está preenchendo um campo do card não deve vê-lo se mexer.
       if (!novo || (novo.contains(document.activeElement) && document.activeElement!.matches('input, select, textarea'))) return soltar();
-      if (novo !== card) {
-        soltar();
-        card = novo;
-        area = novo.getBoundingClientRect();
-      }
-      cancelAnimationFrame(quadro);
-      quadro = requestAnimationFrame(() => {
-        const x = Math.min(1, Math.max(0, (e.clientX - area.left) / area.width));
-        const y = Math.min(1, Math.max(0, (e.clientY - area.top) / area.height));
-        // O lado sob o mouse vem para a frente. Quanto maior o card, menor o ângulo.
-        novo.style.setProperty('--giro-x', `${(y * 2 - 1) * Math.min(9, 1900 / area.height)}deg`);
-        novo.style.setProperty('--giro-y', `${(1 - x * 2) * Math.min(9, 3000 / area.width)}deg`);
-        novo.style.setProperty('--luz', `${x * 100}% ${y * 100}%`);
-        novo.setAttribute('data-inclinado', '');
-      });
+      if (novo === card) return;
+      soltar();
+      card = novo;
+      // Quanto maior o card, menor o ângulo.
+      novo.style.setProperty('--giro-x', `${Math.min(4.5, 950 / novo.offsetHeight)}deg`);
+      novo.style.setProperty('--giro-y', `${-Math.min(4.5, 1500 / novo.offsetWidth)}deg`);
+      novo.setAttribute('data-inclinado', '');
     };
 
     document.addEventListener('pointermove', mover);
     document.documentElement.addEventListener('pointerleave', soltar);
-    addEventListener('scroll', soltar, true);
+    addEventListener('scroll', rolar, true);
     return () => {
       soltar();
       document.removeEventListener('pointermove', mover);
       document.documentElement.removeEventListener('pointerleave', soltar);
-      removeEventListener('scroll', soltar, true);
+      removeEventListener('scroll', rolar, true);
     };
   }, []);
   return null;

@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { BotaoDeTema } from '../../../compartilhado/interface/BotaoDeTema.tsx';
 import { Icone } from '../../../compartilhado/interface/Icone.tsx';
 import type { Tema } from '../../../compartilhado/interface/tema.ts';
@@ -36,10 +35,12 @@ export function TelaApresentacao({ tema }: { tema?: Tema }) {
         </section>
 
         <section className="demonstracao">
-          <ContainerScroll titleComponent={<><h2>O mês inteiro em uma tela</h2><p>Esta é a tela de Início, com dados de exemplo.</p></>}>
+          <h2>O mês inteiro em uma tela</h2>
+          <p>Esta é a tela de Início, com dados de exemplo.</p>
+          <div className="janela">
             <Image src={telaClara} alt="Tela de Início com o saldo do mês, as próximas contas, as últimas anotações e o total investido" className="tela clara" sizes="(max-width: 768px) 760px, 1000px" draggable={false} />
             <Image src={telaEscura} alt="" className="tela escura" sizes="(max-width: 768px) 760px, 1000px" draggable={false} />
-          </ContainerScroll>
+          </div>
         </section>
 
         <section id="reune" className="faixa">
